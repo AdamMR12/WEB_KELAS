@@ -3,7 +3,8 @@
 @section('title', 'Dashboard Admin - Web Kelas')
 
 @section('content')
-<div class="bg-white rounded-lg shadow p-6 mb-6">
+<div class="space-y-6">
+<div class="bg-white rounded-lg shadow p-6">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div>
             <h1 class="text-2xl font-bold mb-1">Dashboard Admin</h1>
@@ -34,5 +35,8 @@
             </p>
         </div>
     </div>
+</div>
+
+@include('dashboard._birthdays')
 </div>
 @endsection

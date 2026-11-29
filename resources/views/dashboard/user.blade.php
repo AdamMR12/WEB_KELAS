@@ -51,5 +51,7 @@
             </div>
         @endif
     </div>
+
+    @include('dashboard._birthdays')
 </div>
 @endsection
