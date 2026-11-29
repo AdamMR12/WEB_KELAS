@@ -24,6 +24,16 @@
                        class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('agenda.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Agenda
                     </a>
+
+                    <a href="{{ route('album.index') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700' }}">
+                        Memori Wall
+                    </a>
+
+                    <a href="{{ route('profile.edit') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('profile.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700' }}">
+                        Profil
+                    </a>
                 </div>
             </div>
 
@@ -121,14 +131,23 @@
                         </div>
                     </div>
                 @endif
-                <div class="text-right hidden sm:block">
-                    <div class="text-sm font-medium text-gray-800">{{ auth()->user()->name }}</div>
-                    <div class="text-xs text-gray-500">{{ auth()->user()->level_label }}</div>
-                </div>
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 group" title="Kelola Profil">
+                    <div class="text-right hidden sm:block">
+                        <div class="text-sm font-medium text-gray-800 group-hover:text-indigo-600 transition">{{ auth()->user()->name }}</div>
+                        <div class="text-xs text-gray-500">
+                            {{ auth()->user()->mahasiswa?->NIM ?? auth()->user()->level_label }}
+                        </div>
+                    </div>
 
-                <div class="h-9 w-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-semibold">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
+                    @if(auth()->user()->mahasiswa?->foto_url)
+                        <img src="{{ auth()->user()->mahasiswa->foto_url }}" alt="{{ auth()->user()->name }}"
+                             class="h-9 w-9 rounded-full object-cover border border-gray-200">
+                    @else
+                        <div class="h-9 w-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-semibold">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                    @endif
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
                     @csrf
@@ -161,6 +180,14 @@
             <a href="{{ route('agenda.index') }}"
                class="block px-3 py-2 rounded text-sm {{ request()->routeIs('agenda.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Agenda
+            </a>
+            <a href="{{ route('album.index') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Memori Wall
+            </a>
+            <a href="{{ route('profile.edit') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('profile.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Profil
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

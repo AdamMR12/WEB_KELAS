@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\MemoriLaporanController;
+use App\Http\Controllers\PesanController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScheduleController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -63,10 +68,41 @@ Route::middleware(['auth', 'verified', 'level:2'])->group(function () {
     Route::get('/user/dashboard', [DashboardController::class, 'user'])->name('dashboard.user');
 });
 
-// Jadwal & Agenda Non-Akademik (semua user login terverifikasi)
+// Jadwal, Agenda, Profil Pengguna & Memori Wall (semua user login terverifikasi)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
     Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
+
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+
+    // Memori Wall: Album, Media, Pesan & Laporan
+    Route::get('/album', [AlbumController::class, 'index'])->name('album.index');
+    Route::get('/album/{album}', [AlbumController::class, 'show'])->whereNumber('album')->name('album.show');
+
+    Route::post('/album/{album}/media', [MediaController::class, 'store'])->whereNumber('album')->name('media.store');
+    Route::put('/media/{media}', [MediaController::class, 'update'])->whereNumber('media')->name('media.update');
+    Route::delete('/media/{media}', [MediaController::class, 'destroy'])->whereNumber('media')->name('media.destroy');
+
+    Route::get('/pesan', [PesanController::class, 'index'])->name('pesan.index');
+    Route::post('/pesan', [PesanController::class, 'store'])->name('pesan.store');
+    Route::delete('/pesan/{pesan}', [PesanController::class, 'destroy'])->whereNumber('pesan')->name('pesan.destroy');
+
+    Route::post('/laporan', [MemoriLaporanController::class, 'store'])->name('laporan.store');
+
+    // Admin Memori Wall
+    Route::middleware('level:1')->group(function () {
+        Route::get('/album/create', [AlbumController::class, 'create'])->name('album.create');
+        Route::post('/album', [AlbumController::class, 'store'])->name('album.store');
+        Route::get('/album/{album}/edit', [AlbumController::class, 'edit'])->whereNumber('album')->name('album.edit');
+        Route::put('/album/{album}', [AlbumController::class, 'update'])->whereNumber('album')->name('album.update');
+        Route::delete('/album/{album}', [AlbumController::class, 'destroy'])->whereNumber('album')->name('album.destroy');
+
+        Route::get('/laporan', [MemoriLaporanController::class, 'index'])->name('laporan.index');
+        Route::patch('/laporan/{laporan}/tindak', [MemoriLaporanController::class, 'tindak'])->whereNumber('laporan')->name('laporan.tindak');
+        Route::patch('/laporan/{laporan}/tolak', [MemoriLaporanController::class, 'tolak'])->whereNumber('laporan')->name('laporan.tolak');
+    });
 });
 
 // Verifikasi email

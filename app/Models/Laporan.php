@@ -14,7 +14,7 @@ class Laporan extends Model
     protected $table = 'laporan';
     protected $primaryKey = 'id_laporan';
 
-    protected $fillable = ['id_media', 'id_pesan', 'alasan', 'status'];
+    protected $fillable = ['id_media', 'id_pesan', 'alasan', 'status', 'id_pelapor'];
 
     protected $casts = [
         'tanggal_laporan' => 'datetime',
@@ -28,5 +28,10 @@ class Laporan extends Model
     public function pesan(): BelongsTo
     {
         return $this->belongsTo(Pesan::class, 'id_pesan', 'id_pesan');
+    }
+
+    public function pelapor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_pelapor');
     }
 }

@@ -4,10 +4,19 @@
 
 @section('content')
 <div class="bg-white rounded-lg shadow p-6 mb-6">
-    <h1 class="text-2xl font-bold mb-2">Dashboard Admin</h1>
-    <p class="text-gray-600 mb-6">
-        Halo, {{ auth()->user()->name }}. Anda login sebagai <strong>Admin</strong>.
-    </p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+            <h1 class="text-2xl font-bold mb-1">Dashboard Admin</h1>
+            <p class="text-gray-600">
+                Halo, {{ $user->name }}. Anda login sebagai <strong>Admin</strong>.
+            </p>
+        </div>
+
+        <a href="{{ route('profile.edit') }}"
+           class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition self-start">
+            {{ $user->mahasiswa ? 'Edit Profil Mahasiswa' : 'Lengkapi Profil Mahasiswa' }}
+        </a>
+    </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div class="p-4 bg-indigo-50 rounded-lg">
