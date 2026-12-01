@@ -39,7 +39,7 @@
 
             {{-- Kanan: info user + logout --}}
             <div class="flex items-center gap-3">
-                @if(request()->routeIs('jadwal.*', 'agenda.*') && isset($totalReminders))
+                @if(isset($totalReminders))
                     <div class="relative" id="reminderContainer">
                         <button type="button" id="reminderToggleBtn" title="Pengingat Kuliah & Agenda" aria-haspopup="true" aria-expanded="false" aria-controls="reminderDropdown" data-press
                                 class="relative w-9 h-9 rounded-full bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] flex items-center justify-center transition cursor-pointer">
@@ -198,3 +198,36 @@
         </div>
     </div>
 </nav>
+
+@if(isset($totalReminders) && !request()->routeIs('jadwal.*', 'agenda.*'))
+<script>
+    (function () {
+        const btn = document.getElementById('reminderToggleBtn');
+        const dropdown = document.getElementById('reminderDropdown');
+        const container = document.getElementById('reminderContainer');
+        if (!btn || !dropdown) return;
+
+        const setOpen = (open) => {
+            dropdown.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', String(open));
+        };
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            setOpen(dropdown.classList.contains('hidden'));
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!container || !container.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                setOpen(false);
+            }
+        });
+    })();
+</script>
+@endif
