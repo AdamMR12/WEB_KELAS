@@ -1,17 +1,17 @@
-<nav class="bg-white shadow-sm border-b border-gray-200">
+<nav class="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-200">
     <div class="container mx-auto px-4">
         <div class="flex items-center justify-between h-16">
 
             {{-- Kiri: Logo + menu utama --}}
             <div class="flex items-center gap-6">
                 <a href="{{ route(auth()->user()->dashboardRoute()) }}"
-                   class="font-bold text-lg text-indigo-600">
+                   class="font-bold text-lg text-[#1D4ED8]">
                     Web Kelas
                 </a>
 
                 <div class="hidden md:flex items-center gap-1">
                     <a href="{{ route(auth()->user()->dashboardRoute()) }}"
-                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('dashboard.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700' }}">
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('dashboard.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Dashboard
                     </a>
 
@@ -26,12 +26,12 @@
                     </a>
 
                     <a href="{{ route('album.index') }}"
-                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700' }}">
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Memori Wall
                     </a>
 
                     <a href="{{ route('profile.edit') }}"
-                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('profile.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700' }}">
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('profile.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Profil
                     </a>
                 </div>
@@ -133,7 +133,7 @@
                 @endif
                 <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 group" title="Kelola Profil">
                     <div class="text-right hidden sm:block">
-                        <div class="text-sm font-medium text-gray-800 group-hover:text-indigo-600 transition">{{ auth()->user()->name }}</div>
+                        <div class="text-sm font-medium text-gray-800 group-hover:text-[#1D4ED8] transition">{{ auth()->user()->name }}</div>
                         <div class="text-xs text-gray-500">
                             {{ auth()->user()->mahasiswa?->NIM ?? auth()->user()->level_label }}
                         </div>
@@ -143,7 +143,7 @@
                         <img src="{{ auth()->user()->mahasiswa->foto_url }}" alt="{{ auth()->user()->name }}"
                              class="h-9 w-9 rounded-full object-cover border border-gray-200">
                     @else
-                        <div class="h-9 w-9 rounded-full bg-indigo-600 text-white flex items-center justify-center font-semibold">
+                        <div class="h-9 w-9 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center font-semibold">
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
                     @endif
@@ -170,7 +170,7 @@
         {{-- Menu mobile --}}
         <div id="mobile-menu" class="hidden md:hidden pb-3 pt-2 border-t space-y-1">
             <a href="{{ route(auth()->user()->dashboardRoute()) }}"
-               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('dashboard.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('dashboard.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Dashboard
             </a>
             <a href="{{ route('jadwal.index') }}"
@@ -182,11 +182,11 @@
                 Agenda
             </a>
             <a href="{{ route('album.index') }}"
-               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Memori Wall
             </a>
             <a href="{{ route('profile.edit') }}"
-               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('profile.*') ? 'bg-indigo-50 text-indigo-700 font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('profile.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Profil
             </a>
             <form method="POST" action="{{ route('logout') }}">

@@ -12,7 +12,7 @@
     {{-- HERO STRIP (proporsi sama dengan Agenda & Jadwal) --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
         <div>
-            <p class="text-[11px] font-semibold tracking-widest uppercase text-indigo-600 mb-0.5">MEMORI WALL · SI 2A</p>
+            <p class="text-[11px] font-semibold tracking-widest uppercase text-[#1D4ED8] mb-0.5">MEMORI WALL · SI 2A</p>
             <h1 class="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
                 Galeri Kenangan
             </h1>
@@ -36,7 +36,7 @@
 
                 @if ($isAdmin)
                     <a href="{{ route('album.create') }}"
-                       class="px-3.5 py-2 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition flex items-center gap-1.5">
+                       class="px-3.5 py-2 rounded-full bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] text-xs font-semibold transition flex items-center gap-1.5">
                         <span>Kelola Album</span>
                     </a>
                     <a href="{{ route('laporan.index') }}"
@@ -47,7 +47,7 @@
 
                 <button type="button"
                         onclick="document.getElementById('upload-modal').classList.remove('hidden')"
-                        class="px-4 py-2 rounded-full bg-indigo-600 text-white text-xs md:text-sm font-semibold hover:bg-indigo-700 transition shadow-xs flex items-center gap-1.5 cursor-pointer">
+                        class="px-4 py-2 rounded-full bg-[#1D4ED8] text-white text-xs md:text-sm font-semibold hover:bg-[#1E40AF] transition shadow-xs flex items-center gap-1.5 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     <span>Unggah media</span>
                 </button>
@@ -64,13 +64,13 @@
         <div class="flex items-center gap-2 overflow-x-auto pb-4 mb-5 border-b border-gray-200">
             <a href="{{ route('album.index') }}"
                class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition
-                      {{ !$activeAlbum ? 'bg-indigo-600 text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
+                      {{ !$activeAlbum ? 'bg-[#1D4ED8] text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
                 Semua Album ({{ $albums->total() }})
             </a>
             @foreach ($albums as $a)
                 <a href="{{ route('album.index', ['album' => $a->id_album]) }}"
                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition
-                          {{ (string)$activeAlbum === (string)$a->id_album ? 'bg-indigo-600 text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
+                          {{ (string)$activeAlbum === (string)$a->id_album ? 'bg-[#1D4ED8] text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
                     {{ $a->nama_album }} ({{ $a->media_count }})
                 </a>
             @endforeach
@@ -83,8 +83,8 @@
                 <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     @forelse ($selectedAlbum->media()->visible()->with('pengunggah')->orderByDesc('id_media')->get() as $item)
                         <a href="{{ route('album.show', $selectedAlbum) }}"
-                           class="group overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs hover:shadow-md transition">
-                            <div class="relative aspect-video bg-gray-100 overflow-hidden">
+                           class="group rounded-none border border-gray-200 bg-white p-2.5 shadow-sm hover:shadow-md transition">
+                            <div class="relative aspect-video rounded-none bg-gray-100 overflow-hidden ring-1 ring-gray-900/5">
                                 @if ($item->isVideo())
                                     <video src="{{ Storage::disk('public')->url($item->file_path) }}"
                                            muted playsinline preload="metadata"
@@ -97,7 +97,7 @@
                                          class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
                                 @endif
                             </div>
-                            <div class="p-4">
+                            <div class="px-1.5 pt-3 pb-1.5">
                                 <h2 class="font-semibold text-gray-900">{{ $item->caption ?: $selectedAlbum->nama_album }}</h2>
                                 <p class="mt-1 text-xs text-gray-500">
                                     {{ $selectedAlbum->nama_album }} · {{ $item->pengunggah?->name ?? 'Anonim' }} ·
@@ -116,8 +116,8 @@
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse ($albums as $album)
                     <a href="{{ route('album.show', $album) }}"
-                       class="group overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs hover:shadow-md transition">
-                        <div class="relative aspect-video bg-gray-100 overflow-hidden">
+                       class="group rounded-none border border-gray-200 bg-white p-2.5 shadow-sm hover:shadow-md transition">
+                        <div class="relative aspect-video rounded-none bg-gray-100 overflow-hidden ring-1 ring-gray-900/5">
                             @if ($album->cover)
                                 @if ($album->cover->isVideo())
                                     <video src="{{ Storage::disk('public')->url($album->cover->file_path) }}"
@@ -138,7 +138,7 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="p-4">
+                        <div class="px-1.5 pt-3 pb-1.5">
                             <h2 class="font-semibold text-gray-900">{{ $album->nama_album }}</h2>
                             <p class="mt-1 text-xs text-gray-500">
                                 {{ \Illuminate\Support\Carbon::parse($album->tgl_acara)->translatedFormat('d F Y') }}
@@ -175,7 +175,7 @@
                     <label for="album_tujuan" class="block text-sm font-medium text-gray-700 mb-1">Album tujuan</label>
                     <select id="album_tujuan" name="_album_id"
                             onchange="this.form.action = '{{ url('/album') }}/' + this.value + '/media'"
-                            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                            class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                         @foreach ($albums as $a)
                             <option value="{{ $a->id_album }}">{{ $a->nama_album }}</option>
                         @endforeach
@@ -184,19 +184,19 @@
                 <div>
                     <label for="modal_foto" class="block text-sm font-medium text-gray-700 mb-1">Foto / Video (maks. 10, 25 MB per file)</label>
                     <input id="modal_foto" name="foto[]" type="file" multiple required accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                           class="w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100">
+                           class="w-full text-sm text-gray-600 file:mr-3 file:rounded-lg file:border-0 file:bg-[#DBEAFE] file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-[#1E3A8A] hover:file:bg-[#BFDBFE]">
                 </div>
                 <div>
                     <label for="modal_caption" class="block text-sm font-medium text-gray-700 mb-1">Caption (opsional)</label>
                     <input id="modal_caption" name="caption" type="text" maxlength="255" placeholder="Ceritakan momennya..."
-                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                           class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                 </div>
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="document.getElementById('upload-modal').classList.add('hidden')"
                             class="flex-1 rounded-xl border border-gray-300 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition cursor-pointer">
                         Batal
                     </button>
-                    <button class="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer">
+                    <button class="flex-1 rounded-xl bg-[#1D4ED8] py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition cursor-pointer">
                         Unggah
                     </button>
                 </div>

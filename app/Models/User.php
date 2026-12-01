@@ -63,6 +63,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Mahasiswa::class, 'user_id', 'id');
     }
 
+    public function spotifyPlaylist(): HasOne
+    {
+        return $this->hasOne(SpotifyPlaylist::class);
+    }
+
     public function hasMahasiswaProfile(): bool
     {
         return $this->mahasiswa()->exists();

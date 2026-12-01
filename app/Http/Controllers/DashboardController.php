@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mahasiswa;
+use App\Models\SpotifyPlaylist;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -16,7 +19,8 @@ class DashboardController extends Controller
 
         return view('dashboard.admin', array_merge(
             compact('user'),
-            $this->birthdayNotifications()
+            $this->birthdayNotifications(),
+            $this->spotifyShowcase($user)
         ));
     }
 
@@ -26,7 +30,8 @@ class DashboardController extends Controller
 
         return view('dashboard.user', array_merge(
             compact('user'),
-            $this->birthdayNotifications()
+            $this->birthdayNotifications(),
+            $this->spotifyShowcase($user)
         ));
     }
 
@@ -93,5 +98,53 @@ class DashboardController extends Controller
             : $birthDate->day;
 
         return Carbon::create($year, $birthDate->month, $day)->startOfDay();
+    }
+
+    /**
+     * Pilih 1 playlist Spotify secara bergiliran setiap minggu dan siapkan daftar playlist kelas.
+     *
+     * @return array{
+     *     featuredPlaylist: SpotifyPlaylist|null,
+     *     myPlaylist: SpotifyPlaylist|null,
+     *     otherPlaylists: Collection<int, SpotifyPlaylist>,
+     *     currentWeekNumber: int
+     * }
+     */
+    private function spotifyShowcase(User $user): array
+    {
+        $now = Carbon::now();
+
+        if (! Schema::hasTable('spotify_playlists')) {
+            return [
+                'featuredPlaylist'  => null,
+                'myPlaylist'        => null,
+                'otherPlaylists'    => collect(),
+                'currentWeekNumber' => $now->isoWeek(),
+            ];
+        }
+
+        $playlists = SpotifyPlaylist::query()
+            ->with('user.mahasiswa.kelas')
+            ->orderBy('id')
+            ->get();
+
+        $myPlaylist = $playlists->firstWhere('user_id', $user->id);
+        $featuredPlaylist = null;
+
+        if ($playlists->isNotEmpty()) {
+            $weekSeed = ($now->isoWeekYear * 53) + $now->isoWeek();
+            $featuredPlaylist = $playlists->values()->get($weekSeed % $playlists->count());
+        }
+
+        $otherPlaylists = $playlists
+            ->reject(fn (SpotifyPlaylist $p) => $featuredPlaylist && $p->id === $featuredPlaylist->id)
+            ->values();
+
+        return [
+            'featuredPlaylist'  => $featuredPlaylist,
+            'myPlaylist'        => $myPlaylist,
+            'otherPlaylists'    => $otherPlaylists,
+            'currentWeekNumber' => $now->isoWeek(),
+        ];
     }
 }

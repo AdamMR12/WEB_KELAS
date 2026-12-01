@@ -16,7 +16,7 @@
 
     <form method="POST" action="{{ route('verification.send') }}" class="mb-3">
         @csrf
-        <button class="text-indigo-600 hover:underline text-sm">Kirim ulang link verifikasi</button>
+        <button class="text-[#1D4ED8] hover:underline text-sm">Kirim ulang link verifikasi</button>
     </form>
 
     <form method="POST" action="{{ route('logout') }}">

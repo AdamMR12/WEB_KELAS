@@ -86,6 +86,8 @@ class DashboardBirthdayTest extends TestCase
         $response->assertOk()
             ->assertSee('Selamat Ulang Tahun!')
             ->assertSee('Farah Hari Ini')
+            ->assertSee('id="birthday-ticker"', false)
+            ->assertDontSee('id="birthday-popup"', false)
             ->assertSee('Ada yang akan bertambah usia!')
             ->assertSee('Dimas Lintas Tahun')
             ->assertSee('H-5')
@@ -116,7 +118,10 @@ class DashboardBirthdayTest extends TestCase
         $response->assertOk()
             ->assertSee('Selamat Ulang Tahun!')
             ->assertSee('Admin Ultah')
-            ->assertSee('Kamu!');
+            ->assertSee('Kamu!')
+            ->assertSee('id="birthday-popup"', false)
+            ->assertSee('ditunggu traktirannya hari ini!')
+            ->assertDontSee('id="birthday-ticker"', false);
 
         Carbon::setTestNow();
     }

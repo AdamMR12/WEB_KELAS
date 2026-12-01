@@ -14,15 +14,15 @@
         </div>
 
         <a href="{{ route('profile.edit') }}"
-           class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition self-start">
+           class="inline-flex items-center justify-center px-4 py-2 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition self-start">
             {{ $user->mahasiswa ? 'Edit Profil Mahasiswa' : 'Lengkapi Profil Mahasiswa' }}
         </a>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div class="p-4 bg-indigo-50 rounded-lg">
+        <div class="p-4 bg-[#DBEAFE]/60 border border-[#BFDBFE]/60 rounded-lg">
             <p class="text-sm text-gray-600">Total User</p>
-            <p class="text-3xl font-bold text-indigo-700">{{ \App\Models\User::count() }}</p>
+            <p class="text-3xl font-bold text-[#1E3A8A]">{{ \App\Models\User::count() }}</p>
         </div>
         <div class="p-4 bg-green-50 rounded-lg">
             <p class="text-sm text-gray-600">User Aktif</p>
@@ -38,5 +38,7 @@
 </div>
 
 @include('dashboard._birthdays')
+
+@include('dashboard._spotify')
 </div>
 @endsection

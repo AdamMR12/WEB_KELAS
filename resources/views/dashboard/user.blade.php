@@ -11,13 +11,13 @@
         </p>
 
         @if($user->mahasiswa)
-            <div class="p-4 bg-indigo-50 border border-indigo-100 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="p-4 bg-[#DBEAFE]/50 border border-[#BFDBFE] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4">
                     @if($user->mahasiswa->foto_url)
                         <img src="{{ $user->mahasiswa->foto_url }}" alt="Foto {{ $user->mahasiswa->Nama_Mahasiswa }}"
-                             class="h-14 w-14 rounded-full object-cover border border-indigo-200 shrink-0">
+                             class="h-14 w-14 rounded-full object-cover border border-[#BFDBFE] shrink-0">
                     @else
-                        <div class="h-14 w-14 rounded-full bg-indigo-600 text-white flex items-center justify-center text-lg font-bold shrink-0">
+                        <div class="h-14 w-14 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center text-lg font-bold shrink-0">
                             {{ strtoupper(substr($user->mahasiswa->Nama_Mahasiswa, 0, 1)) }}
                         </div>
                     @endif
@@ -34,7 +34,7 @@
                 </div>
 
                 <a href="{{ route('profile.edit') }}"
-                   class="inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition">
+                   class="inline-flex items-center justify-center px-4 py-2 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition">
                     Edit Profil
                 </a>
             </div>
@@ -53,5 +53,7 @@
     </div>
 
     @include('dashboard._birthdays')
+
+    @include('dashboard._spotify')
 </div>
 @endsection

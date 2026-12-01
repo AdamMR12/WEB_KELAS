@@ -12,7 +12,7 @@ class Pesan extends Model
     protected $table = 'pesan';
     protected $primaryKey = 'id_pesan';
 
-    protected $fillable = ['isi_pesan', 'anonim', 'id_pengguna', 'disembunyikan'];
+    protected $fillable = ['isi_pesan', 'anonim', 'id_pengguna', 'id_tertuju', 'disembunyikan'];
 
     protected $casts = [
         'anonim'        => 'boolean',
@@ -28,6 +28,11 @@ class Pesan extends Model
     public function pengirim(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id_pengguna');
+    }
+
+    public function tertuju(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'id_tertuju');
     }
 
     public function scopeVisible(Builder $query): Builder

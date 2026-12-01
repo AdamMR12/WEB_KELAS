@@ -11,25 +11,42 @@ class PesanController extends Controller
 {
     public function index(Request $request)
     {
+        $me = $request->user();
+        $filter = $request->query('filter');
+
         $pesan = Pesan::query()
             ->visible()
-            ->with('pengirim')
+            ->with(['pengirim', 'tertuju'])
+            ->when($filter === 'untuk_saya', fn ($q) => $q->where('id_tertuju', $me->id))
             ->orderByDesc('id_pesan')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        $dilaporkan = Laporan::where('id_pelapor', $request->user()->id)
+        $taggedCount = Pesan::query()
+            ->visible()
+            ->where('id_tertuju', $me->id)
+            ->count();
+
+        $users = User::query()
+            ->active()
+            ->where('id', '!=', $me->id)
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $dilaporkan = Laporan::where('id_pelapor', $me->id)
             ->whereNotNull('id_pesan')
             ->pluck('id_pesan')
             ->all();
 
-        return view('memori.pesan.index', compact('pesan', 'dilaporkan'));
+        return view('memori.pesan.index', compact('pesan', 'dilaporkan', 'users', 'taggedCount', 'filter'));
     }
 
     public function store(Request $request)
     {
         $data = $request->validate([
-            'isi_pesan' => ['required', 'string', 'max:500'],
-            'anonim'    => ['nullable', 'boolean'],
+            'isi_pesan'  => ['required', 'string', 'max:500'],
+            'id_tertuju' => ['nullable', 'integer', 'exists:users,id'],
+            'anonim'     => ['nullable', 'boolean'],
         ]);
 
         $anonim = $request->boolean('anonim');
@@ -39,6 +56,7 @@ class PesanController extends Controller
             'anonim'      => $anonim,
             // Pesan anonim tidak menyimpan identitas pengirim sama sekali.
             'id_pengguna' => $anonim ? null : $request->user()->id,
+            'id_tertuju'  => $data['id_tertuju'] ?? null,
             'tgl_buat'    => now(),
         ]);
 

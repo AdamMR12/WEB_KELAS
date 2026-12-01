@@ -11,13 +11,13 @@
                 <img src="{{ $mahasiswa->foto_url }}" alt="Foto {{ $mahasiswa->Nama_Mahasiswa }}"
                      class="h-16 w-16 rounded-full object-cover border border-gray-200 shrink-0">
             @else
-                <div class="h-16 w-16 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xl font-bold shrink-0">
+                <div class="h-16 w-16 rounded-full bg-[#1D4ED8] text-white flex items-center justify-center text-xl font-bold shrink-0">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
             @endif
 
             <div>
-                <p class="text-xs font-medium uppercase tracking-wider text-indigo-600">Profil Pengguna &amp; Mahasiswa</p>
+                <p class="text-xs font-medium uppercase tracking-wider text-[#1D4ED8]">Profil Pengguna &amp; Mahasiswa</p>
                 <h1 class="text-2xl font-bold text-gray-900">{{ $user->name }}</h1>
                 <p class="text-sm text-gray-600">{{ $user->email }}</p>
             </div>
@@ -48,13 +48,13 @@
     @endif
 
     @if($mahasiswa?->pengurus)
-        <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-indigo-900">
+        <div class="bg-[#DBEAFE]/60 border border-[#BFDBFE] rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-[#1E3A8A]">
             <div>
                 <span class="font-semibold">Status Pengurus Kelas:</span>
                 {{ $mahasiswa->pengurus->jabatan?->Nama_Jabatan ?? 'Pengurus' }}
             </div>
             @if($mahasiswa->pengurus->No_WhatsApp)
-                <div class="text-indigo-700">WA Pengurus: {{ $mahasiswa->pengurus->No_WhatsApp }}</div>
+                <div class="text-[#1D4ED8]">WA Pengurus: {{ $mahasiswa->pengurus->No_WhatsApp }}</div>
             @endif
         </div>
     @endif
@@ -72,13 +72,13 @@
                     <div>
                         <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Nama Tampilan Akun</label>
                         <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
-                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
 
                     <div>
                         <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">No. HP / WhatsApp</label>
                         <input type="text" id="phone" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="Contoh: 081234567890"
-                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
                 </div>
             </div>
@@ -91,27 +91,27 @@
                         <label for="nim" class="block text-sm font-medium text-gray-700 mb-1">NIM</label>
                         <input type="text" id="nim" name="nim" value="{{ old('nim', $mahasiswa?->NIM) }}" required maxlength="15"
                                placeholder="Contoh: 10112001"
-                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
 
                     <div>
                         <label for="nama_mahasiswa" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap Mahasiswa</label>
                         <input type="text" id="nama_mahasiswa" name="nama_mahasiswa"
                                value="{{ old('nama_mahasiswa', $mahasiswa?->Nama_Mahasiswa ?? $user->name) }}" required maxlength="100"
-                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
 
                     <div>
                         <label for="tanggal_lahir" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Lahir</label>
                         <input type="date" id="tanggal_lahir" name="tanggal_lahir"
                                value="{{ old('tanggal_lahir', $mahasiswa?->Tanggal_Lahir?->format('Y-m-d')) }}" required
-                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                               class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
 
                     <div>
                         <label for="id_kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
                         <select id="id_kelas" name="id_kelas" required
-                                class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                                class="w-full border border-gray-300 rounded px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                             <option value="">-- Pilih Kelas --</option>
                             @foreach($kelasList as $kelas)
                                 <option value="{{ $kelas->ID_Kelas }}"
@@ -125,7 +125,7 @@
                     <div class="md:col-span-2">
                         <label for="foto" class="block text-sm font-medium text-gray-700 mb-1">Foto Profil (opsional, maks. 2 MB)</label>
                         <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
-                               class="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-medium file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                               class="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-medium file:bg-[#DBEAFE] file:text-[#1E3A8A] hover:file:bg-[#BFDBFE]">
                     </div>
                 </div>
             </div>
@@ -136,7 +136,7 @@
                 </a>
 
                 <button type="submit"
-                        class="px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition cursor-pointer">
+                        class="px-5 py-2.5 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition cursor-pointer">
                     Simpan Profil
                 </button>
             </div>

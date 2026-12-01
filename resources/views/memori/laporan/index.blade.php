@@ -7,7 +7,7 @@
     {{-- HERO STRIP (proporsi sama dengan Agenda & Jadwal) --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
         <div>
-            <p class="text-[11px] font-semibold tracking-widest uppercase text-indigo-600 mb-0.5">MEMORI WALL · ADMIN</p>
+            <p class="text-[11px] font-semibold tracking-widest uppercase text-[#1D4ED8] mb-0.5">MEMORI WALL · ADMIN</p>
             <h1 class="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">Moderasi konten</h1>
             <p class="text-[#475569] text-xs mt-0.5">Bantu jaga ruang kelas tetap aman dan nyaman.</p>
         </div>
@@ -20,7 +20,7 @@
             </a>
 
             <a href="{{ route('album.create') }}"
-               class="px-4 py-2 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+               class="px-4 py-2 rounded-full bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] text-xs font-semibold transition">
                 Kelola Album &rarr;
             </a>
         </div>
@@ -32,9 +32,9 @@
     <div class="bg-white rounded-3xl p-5 md:p-7 shadow-sm border border-gray-200 overflow-hidden">
 
         {{-- Admin Area Notice --}}
-        <div class="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-3.5 text-sm text-indigo-900">
-            <span class="font-semibold uppercase tracking-wide text-xs text-indigo-600">AREA ADMIN</span>
-            <span class="mx-1.5 text-indigo-300">·</span>
+        <div class="mb-5 rounded-2xl border border-[#BFDBFE] bg-[#DBEAFE]/50 px-5 py-3.5 text-sm text-[#1E3A8A]">
+            <span class="font-semibold uppercase tracking-wide text-xs text-[#1D4ED8]">AREA ADMIN</span>
+            <span class="mx-1.5 text-[#93C5FD]">·</span>
             <span>Hanya admin yang dapat mengambil tindakan.</span>
         </div>
 
@@ -43,7 +43,7 @@
             @foreach (['menunggu' => 'Menunggu', 'ditindak' => 'Ditindak', 'ditolak' => 'Diabaikan'] as $key => $label)
                 <a href="{{ route('laporan.index', ['status' => $key]) }}"
                    class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition
-                          {{ $status === $key ? 'bg-indigo-600 text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
+                          {{ $status === $key ? 'bg-[#1D4ED8] text-white shadow-xs' : 'bg-transparent border border-gray-200 text-slate-700 hover:bg-slate-50' }}">
                     {{ $label }} ({{ $jumlah[$key] ?? 0 }})
                 </a>
             @endforeach
@@ -60,7 +60,7 @@
             @forelse ($laporan as $l)
                 <article class="rounded-3xl border border-gray-200 bg-white p-5 shadow-xs transition hover:shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                        <span class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
                             {{ $l->media ? 'GALERI KENANGAN' : 'PAPAN PESAN' }}
                             @if ($l->media?->album)
                                 · <a class="hover:underline" href="{{ route('album.show', $l->media->album) }}">{{ $l->media->album->nama_album }}</a>
@@ -70,7 +70,7 @@
                         @if ($l->status === 'menunggu')
                             <span class="text-xs font-medium text-rose-600">Menunggu tinjauan</span>
                         @elseif ($l->status === 'ditindak')
-                            <span class="text-xs font-medium text-indigo-600">✓ Konten disembunyikan</span>
+                            <span class="text-xs font-medium text-[#1D4ED8]">✓ Konten disembunyikan</span>
                         @else
                             <span class="text-xs font-medium text-gray-500">Laporan diabaikan</span>
                         @endif
@@ -128,11 +128,11 @@
                     @endif
                 </article>
             @empty
-                <div class="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-8">
+                <div class="rounded-2xl border border-[#BFDBFE] bg-[#DBEAFE]/40 p-8">
                     <h3 class="text-base font-bold text-gray-900">
                         {{ $status === 'menunggu' ? 'Semua laporan sudah ditinjau' : 'Belum ada riwayat laporan' }}
                     </h3>
-                    <p class="mt-1 text-sm text-indigo-700">
+                    <p class="mt-1 text-sm text-[#1E3A8A]">
                         {{ $status === 'menunggu' ? 'Tidak ada antrean laporan yang menunggu tindakan.' : 'Belum ada laporan dengan status ini.' }}
                     </p>
                     <p class="mt-3 text-xs text-gray-500">Terima kasih telah menjaga ruang kelas.</p>

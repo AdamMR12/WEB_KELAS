@@ -7,7 +7,7 @@
     <title>@yield('title', 'Web Kelas')</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col">
+<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen flex flex-col">
 
     @auth
         @include('partials.navbar')
@@ -15,7 +15,7 @@
 
     <main class="flex-1 container mx-auto py-6 px-4">
         @if(session('success'))
-            <div class="mb-4 p-3 bg-green-100 border border-green-300 text-green-800 rounded">
+            <div class="mb-4 p-3 bg-[#DBEAFE] border border-[#BFDBFE] text-[#1E3A8A] rounded-2xl text-sm font-medium">
                 {{ session('success') }}
             </div>
         @endif

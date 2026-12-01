@@ -12,7 +12,7 @@
     {{-- HERO STRIP (proporsi sama dengan Agenda & Jadwal) --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
         <div>
-            <p class="text-[11px] font-semibold tracking-widest uppercase text-indigo-600 mb-0.5">CERITA KELAS SI 2A</p>
+            <p class="text-[11px] font-semibold tracking-widest uppercase text-[#1D4ED8] mb-0.5">CERITA KELAS SI 2A</p>
             <h1 class="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">{{ $album->nama_album }}</h1>
             <p class="text-[#475569] text-xs mt-0.5">
                 Dokumentasi kelas · {{ \Illuminate\Support\Carbon::parse($album->tgl_acara)->translatedFormat('d F Y') }}
@@ -33,7 +33,7 @@
 
             @if ($isAdmin)
                 <a href="{{ route('album.edit', $album) }}"
-                   class="px-3.5 py-2 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                   class="px-3.5 py-2 rounded-full bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] text-xs font-semibold transition">
                     Ubah Album
                 </a>
                 <form method="POST" action="{{ route('album.destroy', $album) }}"
@@ -54,21 +54,21 @@
 
         {{-- Upload form bar --}}
         <div class="pb-5 mb-6 border-b border-gray-200">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-3">Unggah kenangan baru</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] mb-3">Unggah kenangan baru</h2>
             <form method="POST" action="{{ route('media.store', $album) }}" enctype="multipart/form-data"
-                  class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end rounded-2xl border border-indigo-100 bg-indigo-50/40 p-4">
+                  class="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end rounded-2xl border border-[#BFDBFE] bg-[#DBEAFE]/40 p-4">
                 @csrf
                 <div>
                     <label class="mb-1 block text-xs font-medium text-gray-600" for="foto">Foto / Video (maks. 10, 25 MB per file)</label>
                     <input id="foto" name="foto[]" type="file" multiple required accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                           class="w-full text-xs text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-50">
+                           class="w-full text-xs text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#1E3A8A] hover:file:bg-[#DBEAFE]">
                 </div>
                 <div>
                     <label class="mb-1 block text-xs font-medium text-gray-600" for="caption">Caption (opsional)</label>
                     <input id="caption" name="caption" type="text" maxlength="255" placeholder="Ceritakan momennya..."
-                           class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                           class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                 </div>
-                <button class="rounded-full bg-indigo-600 px-5 py-2.5 text-xs md:text-sm font-semibold text-white hover:bg-indigo-700 transition whitespace-nowrap shadow-xs cursor-pointer">
+                <button class="rounded-full bg-[#1D4ED8] px-5 py-2.5 text-xs md:text-sm font-semibold text-white hover:bg-[#1E40AF] transition whitespace-nowrap shadow-xs cursor-pointer">
                     + Unggah
                 </button>
             </form>
@@ -87,23 +87,25 @@
             <div class="columns-2 gap-4 md:columns-3 lg:columns-4">
                 @foreach ($media as $item)
                     @php $boleh = $isAdmin || $item->id_pengguna === $me->id; @endphp
-                    <figure class="mb-4 break-inside-avoid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xs group hover:shadow-md transition">
-                        @if ($item->isVideo())
-                            <video src="{{ Storage::disk('public')->url($item->file_path) }}"
-                                   controls playsinline preload="metadata"
-                                   class="w-full max-h-96 bg-black object-contain"></video>
-                        @else
-                            <button type="button"
-                                    onclick="openLightbox('{{ Storage::disk('public')->url($item->file_path) }}', '{{ addslashes($item->caption ?? $album->nama_album) }}')"
-                                    class="block w-full text-left cursor-pointer">
-                                <img src="{{ Storage::disk('public')->url($item->file_path) }}"
-                                     alt="{{ $item->caption ?? $album->nama_album }}"
-                                     loading="lazy"
-                                     class="w-full object-cover group-hover:brightness-95 transition duration-200">
-                            </button>
-                        @endif
+                    <figure class="mb-4 break-inside-avoid rounded-none border border-gray-200 bg-white p-2.5 shadow-sm group hover:shadow-md transition">
+                        <div class="overflow-hidden rounded-none bg-gray-100 ring-1 ring-gray-900/5">
+                            @if ($item->isVideo())
+                                <video src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                       controls playsinline preload="metadata"
+                                       class="w-full max-h-96 bg-black object-contain"></video>
+                            @else
+                                <button type="button"
+                                        onclick="openLightbox('{{ Storage::disk('public')->url($item->file_path) }}', '{{ addslashes($item->caption ?? $album->nama_album) }}')"
+                                        class="block w-full text-left cursor-pointer">
+                                    <img src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                         alt="{{ $item->caption ?? $album->nama_album }}"
+                                         loading="lazy"
+                                         class="w-full object-cover group-hover:brightness-95 transition duration-200">
+                                </button>
+                            @endif
+                        </div>
 
-                        <figcaption class="p-3.5 space-y-2 text-sm">
+                        <figcaption class="px-1.5 pt-3 pb-1 space-y-2 text-sm">
                             @if ($item->caption)
                                 <p class="font-medium text-gray-800 text-sm leading-snug">{{ $item->caption }}</p>
                             @endif
@@ -114,12 +116,12 @@
                             <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs pt-2 border-t border-gray-100">
                                 @if ($boleh)
                                     <details class="group/edit">
-                                        <summary class="cursor-pointer font-medium text-indigo-600 hover:text-indigo-700 list-none">Ubah</summary>
+                                        <summary class="cursor-pointer font-medium text-[#1D4ED8] hover:text-[#1E40AF] list-none">Ubah</summary>
                                         <form method="POST" action="{{ route('media.update', $item) }}" class="mt-2 flex gap-1">
                                             @csrf @method('PUT')
                                             <input name="caption" value="{{ $item->caption }}" maxlength="255" placeholder="Caption baru"
-                                                   class="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none">
-                                            <button class="rounded-lg bg-indigo-600 px-2 py-1 text-white text-xs font-medium cursor-pointer">OK</button>
+                                                   class="min-w-0 flex-1 rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-[#1D4ED8] focus:outline-none">
+                                            <button class="rounded-lg bg-[#1D4ED8] px-2 py-1 text-white text-xs font-medium cursor-pointer">OK</button>
                                         </form>
                                     </details>
                                     <form method="POST" action="{{ route('media.destroy', $item) }}"
@@ -141,7 +143,7 @@
                                                 <input type="hidden" name="id" value="{{ $item->id_media }}">
                                                 <textarea name="alasan" required maxlength="500" rows="2"
                                                           placeholder="Alasan pelaporan..."
-                                                          class="w-full rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+                                                          class="w-full rounded-lg border border-gray-300 px-2 py-1 text-xs focus:border-[#1D4ED8] focus:outline-none"></textarea>
                                                 <button class="rounded-lg bg-gray-700 px-2.5 py-1 text-white text-xs font-medium hover:bg-gray-800 cursor-pointer">Kirim laporan</button>
                                             </form>
                                         </details>
@@ -164,9 +166,11 @@
     <button class="absolute top-4 right-4 text-white/70 hover:text-white cursor-pointer" onclick="closeLightbox()">
         <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/></svg>
     </button>
-    <div onclick="event.stopPropagation()" class="max-w-4xl w-full">
-        <img id="lightbox-img" src="" alt="" class="max-h-[80vh] w-full object-contain rounded-xl">
-        <p id="lightbox-caption" class="mt-3 text-center text-sm text-white/70"></p>
+    <div onclick="event.stopPropagation()" class="max-w-4xl w-full flex flex-col items-center">
+        <div class="bg-white p-2.5 sm:p-3 rounded-none shadow-2xl">
+            <img id="lightbox-img" src="" alt="" class="max-h-[78vh] w-auto object-contain rounded-none">
+        </div>
+        <p id="lightbox-caption" class="mt-3 text-center text-sm text-white/80"></p>
     </div>
 </div>
 <script>

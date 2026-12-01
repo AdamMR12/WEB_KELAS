@@ -7,7 +7,7 @@
     {{-- HERO STRIP (proporsi sama dengan Agenda & Jadwal) --}}
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-5">
         <div>
-            <p class="text-[11px] font-semibold tracking-widest uppercase text-indigo-600 mb-0.5">MEMORI WALL · ADMIN</p>
+            <p class="text-[11px] font-semibold tracking-widest uppercase text-[#1D4ED8] mb-0.5">MEMORI WALL · ADMIN</p>
             <h1 class="text-xl md:text-2xl font-bold text-[#0F172A] tracking-tight">
                 {{ $album ? 'Ubah album' : 'Kelola album' }}
             </h1>
@@ -29,7 +29,7 @@
                     Moderasi
                 </a>
                 <a href="#create-form"
-                   class="px-4 py-2 rounded-full bg-indigo-600 text-white text-xs md:text-sm font-semibold hover:bg-indigo-700 transition shadow-xs flex items-center gap-1.5">
+                   class="px-4 py-2 rounded-full bg-[#1D4ED8] text-white text-xs md:text-sm font-semibold hover:bg-[#1E40AF] transition shadow-xs flex items-center gap-1.5">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
                     <span>Buat album</span>
                 </a>
@@ -43,9 +43,9 @@
     <div class="bg-white rounded-3xl p-5 md:p-7 shadow-sm border border-gray-200 overflow-hidden">
 
         {{-- Admin area notice --}}
-        <div class="mb-6 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-3.5 text-sm text-indigo-900">
-            <span class="font-semibold uppercase tracking-wide text-xs text-indigo-600">AREA ADMIN</span>
-            <span class="mx-1.5 text-indigo-300">·</span>
+        <div class="mb-6 rounded-2xl border border-[#BFDBFE] bg-[#DBEAFE]/50 px-5 py-3.5 text-sm text-[#1E3A8A]">
+            <span class="font-semibold uppercase tracking-wide text-xs text-[#1D4ED8]">AREA ADMIN</span>
+            <span class="mx-1.5 text-[#93C5FD]">·</span>
             <span>Hanya admin yang dapat membuat atau menghapus album.</span>
         </div>
 
@@ -59,7 +59,7 @@
                         <label for="nama_album" class="block text-sm font-medium text-gray-700 mb-1.5">Nama album</label>
                         <input id="nama_album" name="nama_album" type="text" required maxlength="150"
                                value="{{ old('nama_album', $album->nama_album) }}"
-                               class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                               class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                         @error('nama_album') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -67,7 +67,7 @@
                         <label for="tgl_acara" class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal acara</label>
                         <input id="tgl_acara" name="tgl_acara" type="date" required
                                value="{{ old('tgl_acara', $album ? \Illuminate\Support\Carbon::parse($album->tgl_acara)->toDateString() : '') }}"
-                               class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                               class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                         @error('tgl_acara') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                     </div>
 
@@ -76,7 +76,7 @@
                            class="flex-1 rounded-full border border-gray-300 bg-white py-2.5 text-center text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
                             Batal
                         </a>
-                        <button class="flex-1 rounded-full bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer">
+                        <button class="flex-1 rounded-full bg-[#1D4ED8] py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition cursor-pointer">
                             Simpan perubahan
                         </button>
                     </div>
@@ -93,7 +93,7 @@
                 <div class="space-y-3">
                     @foreach ($allAlbums as $i => $a)
                         <div class="flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200 bg-white px-5 py-4 shadow-xs hover:shadow-sm transition">
-                            <span class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-700 font-bold text-sm flex items-center justify-center shrink-0">
+                            <span class="w-10 h-10 rounded-full bg-[#DBEAFE] text-[#1E3A8A] font-bold text-sm flex items-center justify-center shrink-0">
                                 {{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}
                             </span>
                             <div class="flex-1 min-w-0">
@@ -131,17 +131,17 @@
                             <label for="nama_album_new" class="block text-sm font-medium text-gray-700 mb-1.5">Nama album</label>
                             <input id="nama_album_new" name="nama_album" type="text" required maxlength="150"
                                    value="{{ old('nama_album') }}" placeholder="Misal: Makrab 2026"
-                                   class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                   class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                             @error('nama_album') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="tgl_acara_new" class="block text-sm font-medium text-gray-700 mb-1.5">Tanggal acara</label>
                             <input id="tgl_acara_new" name="tgl_acara" type="date" required
                                    value="{{ old('tgl_acara') }}"
-                                   class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                                   class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm focus:border-[#1D4ED8] focus:outline-none focus:ring-1 focus:ring-[#1D4ED8]">
                             @error('tgl_acara') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                        <button class="w-full rounded-full bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer">
+                        <button class="w-full rounded-full bg-[#1D4ED8] py-2.5 text-sm font-semibold text-white hover:bg-[#1E40AF] transition cursor-pointer">
                             Buat album
                         </button>
                     </form>

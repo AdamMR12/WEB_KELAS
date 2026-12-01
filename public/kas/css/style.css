@@ -1,26 +1,26 @@
 :root{
-  --bg:#F1EEFF; --dot:rgba(27,23,64,.11); --surface:#FFFFFF; --ink:#1B1740; --muted:#5A5580;
-  --line:#1B1740; --shadow:#1B1740; --rule:#DDD6F8;
-  --brand:#5B3DF0; --on-brand:#FFFFFF; --coin:#FFC83D; --on-coin:#1B1740;
-  --hero:#1B1740; --on-hero:#FFFFFF; --soft:#E6E0FF;
+  --bg:#F8FAFC; --dot:rgba(30,58,138,.10); --surface:#FFFFFF; --ink:#0F172A; --muted:#475569;
+  --line:#1E3A8A; --shadow:#1E3A8A; --rule:#BFDBFE;
+  --brand:#1D4ED8; --on-brand:#FFFFFF; --coin:#FFC83D; --on-coin:#0F172A;
+  --hero:#1E3A8A; --on-hero:#FFFFFF; --soft:#DBEAFE;
   --in-bg:#D3F4E6; --in-ink:#0A5C43; --out-bg:#FFDFE3; --out-ink:#9B1C2B;
-  --focus:#5B3DF0; --overlay:rgba(16,13,38,.62);
+  --focus:#1D4ED8; --overlay:rgba(15,23,42,.62);
   color-scheme:light;
   box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#100D26; --dot:rgba(190,178,255,.12); --surface:#1B1740; --ink:#F1EEFF; --muted:#B9B3E0;
-    --line:#7A6DDB; --shadow:#05030F; --rule:#312A6B;
-    --brand:#9C8BFF; --on-brand:#100D26; --hero:#2A2170; --on-hero:#FFFFFF; --soft:#2A2366;
+    --bg:#0F172A; --dot:rgba(147,197,253,.12); --surface:#1E293B; --ink:#F8FAFC; --muted:#94A3B8;
+    --line:#60A5FA; --shadow:#020617; --rule:#1E3A8A;
+    --brand:#60A5FA; --on-brand:#0F172A; --hero:#1E3A8A; --on-hero:#FFFFFF; --soft:#1E3A8A;
     --in-bg:#0F3A2C; --in-ink:#86EBC4; --out-bg:#43151D; --out-ink:#FFA9B4;
     --focus:#FFC83D; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#100D26; --dot:rgba(190,178,255,.12); --surface:#1B1740; --ink:#F1EEFF; --muted:#B9B3E0;
-  --line:#7A6DDB; --shadow:#05030F; --rule:#312A6B;
-  --brand:#9C8BFF; --on-brand:#100D26; --hero:#2A2170; --on-hero:#FFFFFF; --soft:#2A2366;
+  --bg:#0F172A; --dot:rgba(147,197,253,.12); --surface:#1E293B; --ink:#F8FAFC; --muted:#94A3B8;
+  --line:#60A5FA; --shadow:#020617; --rule:#1E3A8A;
+  --brand:#60A5FA; --on-brand:#0F172A; --hero:#1E3A8A; --on-hero:#FFFFFF; --soft:#1E3A8A;
   --in-bg:#0F3A2C; --in-ink:#86EBC4; --out-bg:#43151D; --out-ink:#FFA9B4;
   --focus:#FFC83D; color-scheme:dark;
 }

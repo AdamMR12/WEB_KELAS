@@ -10,9 +10,9 @@ use App\Http\Controllers\MemoriLaporanController;
 use App\Http\Controllers\PesanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\SpotifyPlaylistController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\EmailVerificationController;
-use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 
@@ -30,8 +30,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showForm'])->name('login');
     Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
 
-    Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
 
@@ -76,6 +74,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+
+    // Playlist Spotify Mingguan di Dashboard
+    Route::post('/spotify-playlist', [SpotifyPlaylistController::class, 'store'])->name('spotify.store');
+    Route::delete('/spotify-playlist', [SpotifyPlaylistController::class, 'destroy'])->name('spotify.destroy');
 
     // Memori Wall: Album, Media, Pesan & Laporan
     Route::get('/album', [AlbumController::class, 'index'])->name('album.index');
