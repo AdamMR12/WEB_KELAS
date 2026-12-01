@@ -17,7 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->alias([
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
             'level' => \App\Http\Middleware\CheckLevel::class,
             'kas'   => \App\Http\Middleware\KasAuth::class,
         ]);
