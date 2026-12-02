@@ -3,7 +3,7 @@
 @section('title', 'Persetujuan Tukar Jadwal')
 
 @section('content')
-    <header class="hero"><div><div class="eyebrow">Area ketua kelas</div><h1>Persetujuan tukar jadwal</h1><p>Tinjau permintaan petugas. Persetujuan menukar seluruh detail giliran kedua petugas.</p></div></header>
+    <header class="hero"><div><div class="eyebrow">Area ketua kelas</div><h1>Persetujuan tukar jadwal</h1><p>Tinjau permintaan petugas. Persetujuan berlaku sementara untuk minggu ini saja; minggu depan jadwal otomatis kembali ke hari asal.</p></div></header>
     <section class="panel">
         <div class="panel-head"><h2>Semua permintaan</h2><span class="pill">{{ $permintaan->where('status', 'pending')->count() }} menunggu</span></div>
         <div class="table-wrap"><table><thead><tr><th>Pemohon</th><th>Jadwal pemohon</th><th>Jadwal tujuan</th><th>Alasan</th><th>Status</th><th>Tindakan</th></tr></thead><tbody>

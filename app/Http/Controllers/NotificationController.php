@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PiketContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,7 +11,11 @@ class NotificationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
+        $user = PiketContext::current($request);
+        if (! $user) {
+            return response()->json(['unreadCount' => 0, 'notifications' => []]);
+        }
+
         $notifications = $user->notifications()
             ->latest()
             ->limit(6)
@@ -34,10 +39,13 @@ class NotificationController extends Controller
 
     public function markRead(Request $request, string $notification): RedirectResponse
     {
-        $request->user()->notifications()->findOrFail($notification)->markAsRead();
+        $user = PiketContext::current($request);
+        abort_unless($user, 404);
+
+        $user->notifications()->findOrFail($notification)->markAsRead();
 
         return redirect()->route(
-            $request->user()->role === 'admin' ? 'admin.dashboard' : 'petugas.swaps.index'
+            $user->role === 'admin' ? 'admin.dashboard' : 'petugas.swaps.index'
         );
     }
 }

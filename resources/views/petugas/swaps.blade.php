@@ -68,7 +68,7 @@
             <section class="panel">
                 <div class="panel-head"><h2>Alur keputusan</h2></div>
                 <div class="panel-body">
-                    <p class="subtle">Ketua kelas meninjau permintaan dan alasan yang kamu kirim. Jika disetujui, hari, tugas, jam pengambilan, dan jam pengembalian kedua jadwal akan bertukar. Jika ditolak, jadwal tidak berubah.</p>
+                    <p class="subtle">Ketua kelas meninjau permintaan dan alasan yang kamu kirim. Jika disetujui, pergantian berlaku <strong>sementara untuk minggu ini saja</strong> (minggu depan jadwal otomatis kembali ke hari asal). Jika ditolak, jadwal tidak berubah.</p>
                     <div class="info" style="margin:16px 0 0">Kartu lab tidak ikut ditukar sebagai perlengkapan petugas. Kartu diambil oleh dosen.</div>
                 </div>
             </section>

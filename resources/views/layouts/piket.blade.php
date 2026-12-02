@@ -26,18 +26,20 @@
 </head>
 <body>
     <main class="shell">
+        @php($isAdminArea = request()->routeIs('admin.*'))
+        @php($displayUser = $currentUser)
         <aside class="sidebar" aria-label="Navigasi aplikasi">
-            <a class="sidebar-brand" href="{{ route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'petugas.dashboard') }}">
+            <a class="sidebar-brand" href="{{ route($isAdminArea ? 'admin.dashboard' : 'petugas.dashboard') }}">
                 <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v3m10-3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13H4V6a1 1 0 0 1 1-1Z"/><path d="m8 14 2 2 5-5"/></svg></span>
                 <span class="brand-name">PiketKu<small>Class workspace</small></span>
             </a>
             <div class="sidebar-user">
-                <span class="sidebar-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
-                <span><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role === 'admin' ? 'Ketua kelas' : 'Petugas piket' }}</small></span>
+                <span class="sidebar-avatar">{{ strtoupper(substr($displayUser?->name ?? ($isAdminArea ? 'K' : 'P'), 0, 1)) }}</span>
+                <span><strong>{{ $displayUser?->name ?? ($isAdminArea ? 'Ketua Kelas' : 'Petugas Piket') }}</strong><small>{{ $isAdminArea ? 'Ketua kelas' : 'Petugas piket' }}</small></span>
             </div>
             <div class="sidebar-section-label">Menu utama</div>
             <nav class="nav" aria-label="Navigasi utama">
-                @if (auth()->user()->role === 'admin')
+                @if ($isAdminArea)
                     <a class="nav-link" href="{{ route('admin.dashboard') }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z"/></svg><span>Ringkasan</span>
                     </a>
@@ -57,18 +59,20 @@
                 @endif
             </nav>
             <div class="sidebar-footer">
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-                    <button class="logout-btn" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>Keluar dari akun</button>
-                </form>
+                @if (! auth()->check())
+                    <a class="nav-link" style="border-color:#ffffff2e;background:#ffffff14;justify-content:center" href="{{ route($isAdminArea ? 'petugas.dashboard' : 'admin.dashboard') }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h14l-3-3m5 13H6l3 3"/></svg>
+                        <span>{{ $isAdminArea ? 'Lihat Mode Petugas' : 'Lihat Mode Ketua Kelas' }}</span>
+                    </a>
+                @endif
             </div>
         </aside>
 
         <section class="main-content">
             <header class="topline">
-                <div class="page-context"><span class="eyebrow">{{ auth()->user()->role === 'admin' ? 'Ruang ketua kelas' : 'Ruang petugas' }}</span><strong>@yield('title', 'PiketKu')</strong></div>
+                <div class="page-context"><span class="eyebrow">{{ $isAdminArea ? 'Ruang ketua kelas' : 'Ruang petugas' }}</span><strong>@yield('title', 'PiketKu')</strong></div>
                 <div class="topline-actions">
-                    <span class="topline-user">{{ auth()->user()->name }}</span>
+                    <span class="topline-user">{{ $displayUser?->name ?? ($isAdminArea ? 'Ketua Kelas' : 'Petugas Piket') }}</span>
                     <details class="notification-menu">
                         <summary class="bell-button" aria-label="Notifikasi, {{ $unreadNotificationCount }} belum dibaca">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
@@ -89,7 +93,7 @@
                                     <div class="notification-empty">Belum ada notifikasi. Semua kabar terbaru akan muncul di sini.</div>
                                 @endforelse
                             </div>
-                            <a class="notification-footer" href="{{ route(auth()->user()->role === 'admin' ? 'admin.swaps.index' : 'petugas.swaps.index') }}">Buka halaman tukar jadwal</a>
+                            <a class="notification-footer" href="{{ route($isAdminArea ? 'admin.swaps.index' : 'petugas.swaps.index') }}">Buka halaman tukar jadwal</a>
                         </div>
                     </details>
                 </div>

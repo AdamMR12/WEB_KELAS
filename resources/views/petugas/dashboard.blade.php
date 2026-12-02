@@ -9,6 +9,16 @@
             <h1>Jadwal saya</h1>
             <p>Kelola giliran, unggah foto bukti pengambilan perlengkapan, dan pantau jadwal kelas.</p>
         </div>
+        @if ($daftarPetugas->isNotEmpty())
+            <form method="GET" action="{{ route('petugas.dashboard') }}" style="display:flex;gap:8px;align-items:center">
+                <label for="petugas_id" class="subtle" style="white-space:nowrap">Tampilkan sebagai:</label>
+                <select id="petugas_id" name="petugas_id" onchange="this.form.submit()" style="min-height:38px;border:1px solid var(--border);border-radius:8px;padding:0 10px;background:var(--surface);color:var(--fg)">
+                    @foreach ($daftarPetugas as $opsi)
+                        <option value="{{ $opsi->id }}" @selected($currentPetugas?->id === $opsi->id)>{{ $opsi->name }}</option>
+                    @endforeach
+                </select>
+            </form>
+        @endif
     </header>
 
     <div class="columns">
@@ -16,11 +26,15 @@
             <section class="panel">
                 @php($pengambilan = $piket->latestPengambilan)
                 @php($statusPengambilan = $pengambilan?->status_pengambilan ?? 'belum_diambil')
+                @php($jadwalAktif = $effectivePiket ?? $piket)
                 <div class="panel-head">
                     <h2>Giliran piket</h2>
                     <div style="display:flex;gap:8px;align-items:center">
-                        <span class="pill">{{ $piket->hari }}</span>
-                        @if ($piket->tugas === 'Menghapus papan tulis')
+                        <span class="pill">{{ $jadwalAktif->hari }}</span>
+                        @if ($activeSwap)
+                            <span class="pill pill-pending">Tukar Sementara</span>
+                        @endif
+                        @if ($jadwalAktif->tugas === 'Menghapus papan tulis')
                             <span class="pill {{ ($jadwalHapus?->status_hapus ?? 'belum') === 'sudah' ? 'pill-approved' : 'pill-pending' }}">
                                 {{ ($jadwalHapus?->status_hapus ?? 'belum') === 'sudah' ? 'Papan Tulis Sudah Dihapus' : 'Belum Dihapus' }}
                             </span>
@@ -32,13 +46,19 @@
                     </div>
                 </div>
                 <div class="panel-body">
+                    @if ($activeSwap)
+                        <div class="info" style="margin-bottom:14px">
+                            <strong>Tukar jadwal sementara (minggu ini: {{ $activeSwap->berlaku_mulai->format('d/m') }}â€“{{ $activeSwap->berlaku_sampai->format('d/m') }}):</strong>
+                            Minggu ini kamu bertugas menggantikan <strong>{{ $jadwalAktif->nama }}</strong> ({{ $jadwalAktif->hari }} Â· {{ $jadwalAktif->tugas }}). Minggu depan jadwalmu otomatis kembali ke hari <strong>{{ $piket->hari }}</strong>.
+                        </div>
+                    @endif
                     <div class="grid" style="margin-bottom:14px">
                         <div class="stat"><span>Petugas</span><strong style="font-size:18px">{{ $piket->nama }}</strong></div>
-                        <div class="stat"><span>Tugas</span><strong style="font-size:16px">{{ $piket->tugas }}</strong></div>
-                        <div class="stat"><span>Waktu</span><strong style="font-size:17px">{{ $piket->waktu_pengambilan ? substr($piket->waktu_pengambilan, 0, 5) : 'â€”' }} â€“ {{ $piket->waktu_pengembalian ? substr($piket->waktu_pengembalian, 0, 5) : 'â€”' }}</strong></div>
+                        <div class="stat"><span>Tugas</span><strong style="font-size:16px">{{ $jadwalAktif->tugas }}</strong></div>
+                        <div class="stat"><span>Waktu</span><strong style="font-size:17px">{{ $jadwalAktif->waktu_pengambilan ? substr($jadwalAktif->waktu_pengambilan, 0, 5) : 'â€”' }} â€“ {{ $jadwalAktif->waktu_pengembalian ? substr($jadwalAktif->waktu_pengembalian, 0, 5) : 'â€”' }}</strong></div>
                     </div>
 
-                    @if ($piket->tugas === 'Menghapus papan tulis')
+                    @if ($jadwalAktif->tugas === 'Menghapus papan tulis')
                         @if (($jadwalHapus?->status_hapus ?? 'belum') !== 'sudah')
                             <form method="POST" action="{{ route('petugas.papan-tulis.selesai') }}">
                                 @csrf
@@ -61,9 +81,9 @@
                         <form method="POST" action="{{ route('petugas.pengambilan.ambil') }}" enctype="multipart/form-data">
                             @csrf
                             <div class="upload-box">
-                                <label for="foto_pengambilan">Foto bukti pengambilan (proyektor / kabel HDMI / terminal)</label>
+                                <label for="foto_pengambilan">Foto Bukti Pengambilan Perlengkapan <span class="required-mark">* Wajib</span></label>
                                 <input id="foto_pengambilan" name="foto_pengambilan" type="file" accept="image/*" capture="environment" required>
-                                <span class="subtle">Wajib foto perlengkapan saat diambil agar tidak tertukar dengan kelas lain.</span>
+                                <span class="subtle">Wajib ambil atau unggah foto perlengkapan (proyektor, kabel HDMI, atau terminal) saat pengambilan beserta kode/label barang agar tidak tertukar atau hilang dengan kelas lain (format JPG/PNG/WebP, maks. 5 MB).</span>
                             </div>
                             <button class="btn btn-primary" type="submit">Ambil Perlengkapan</button>
                         </form>

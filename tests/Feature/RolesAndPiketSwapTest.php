@@ -14,34 +14,27 @@ class RolesAndPiketSwapTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_login_redirects_users_to_their_role_dashboard(): void
+    public function test_both_admin_and_petugas_views_are_accessible_without_login(): void
     {
-        $admin = User::factory()->create(['role' => 'admin', 'email' => 'admin@example.test']);
-        $petugas = User::factory()->create(['role' => 'petugas', 'email' => 'petugas@example.test']);
+        User::factory()->create(['role' => 'admin', 'name' => 'Ketua Kelas']);
+        $petugas = User::factory()->create(['role' => 'petugas', 'name' => 'Cendra']);
+        Piket::create([
+            'nama' => 'Cendra',
+            'hari' => 'Senin',
+            'tugas' => 'Mengambil proyektor',
+            'waktu_pengambilan' => '07:00',
+            'waktu_pengembalian' => '15:00',
+            'user_id' => $petugas->id,
+        ]);
 
-        $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'password'])
-            ->assertRedirect(route('admin.dashboard'));
-        $this->post(route('logout'));
-        $this->post(route('login.store'), ['email' => $petugas->email, 'password' => 'password'])
-            ->assertRedirect(route('petugas.dashboard'));
-    }
+        $this->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Ringkasan piket');
 
-    public function test_login_rehashes_a_legacy_plaintext_password_after_successful_authentication(): void
-    {
-        $password = 'legacy-password';
-        $admin = User::factory()->create(['role' => 'admin', 'email' => 'legacy@example.test']);
-        DB::table('users')->where('id', $admin->id)->update(['password' => $password]);
-
-        $this->post(route('login.store'), ['email' => $admin->email, 'password' => 'incorrect'])
-            ->assertSessionHasErrors('email');
-        $this->assertDatabaseHas('users', ['id' => $admin->id, 'password' => $password]);
-
-        $this->post(route('login.store'), ['email' => $admin->email, 'password' => $password])
-            ->assertRedirect(route('admin.dashboard'));
-
-        $storedPassword = DB::table('users')->where('id', $admin->id)->value('password');
-        $this->assertNotSame($password, $storedPassword);
-        $this->assertTrue(Hash::check($password, $storedPassword));
+        $this->get(route('petugas.dashboard'))
+            ->assertOk()
+            ->assertSee('Jadwal saya')
+            ->assertSee('Cendra');
     }
 
     public function test_role_middleware_restricts_each_dashboard(): void
@@ -136,7 +129,7 @@ class RolesAndPiketSwapTest extends TestCase
         $this->assertSame($user->id, $piket->fresh()->user_id);
     }
 
-    public function test_admin_approval_swaps_schedule_details_and_records_reviewer(): void
+    public function test_admin_approval_creates_temporary_weekly_swap_without_altering_permanent_schedule(): void
     {
         [$admin, $requester, $requesterPiket, $targetPiket, $swap] = $this->makeSwapScenario();
 
@@ -144,26 +137,33 @@ class RolesAndPiketSwapTest extends TestCase
             ->post(route('admin.swaps.approve', $swap))
             ->assertRedirect(route('admin.swaps.index'));
 
+        // Jadwal permanen tidak berubah (minggu depan kembali ke hari asal)
         $this->assertDatabaseHas('pikets', [
             'id' => $requesterPiket->id,
-            'hari' => 'Selasa',
-            'tugas' => 'Mengambil terminal',
-            'waktu_pengambilan' => '08:00',
-            'waktu_pengembalian' => '14:00',
+            'hari' => 'Senin',
+            'tugas' => 'Mengambil proyektor',
         ]);
         $this->assertDatabaseHas('pikets', [
             'id' => $targetPiket->id,
-            'hari' => 'Senin',
-            'tugas' => 'Mengambil proyektor',
-            'waktu_pengambilan' => '07:00',
-            'waktu_pengembalian' => '15:00',
+            'hari' => 'Selasa',
+            'tugas' => 'Mengambil terminal',
         ]);
         $this->assertDatabaseHas('piket_swap_requests', [
             'id' => $swap->id,
             'status' => 'approved',
             'reviewed_by_user_id' => $admin->id,
         ]);
+        $freshSwap = $swap->fresh();
+        $this->assertSame(now()->startOfWeek()->toDateString(), $freshSwap->berlaku_mulai?->toDateString());
+        $this->assertSame(now()->endOfWeek()->toDateString(), $freshSwap->berlaku_sampai?->toDateString());
         $this->assertSame($requester->id, $requesterPiket->fresh()->user_id);
+
+        // Minggu ini dashboard petugas menampilkan jadwal pengganti sementara
+        $this->actingAs($requester)
+            ->get(route('petugas.dashboard'))
+            ->assertOk()
+            ->assertSee('Tukar Sementara')
+            ->assertSee('Minggu depan jadwalmu otomatis kembali ke hari');
     }
 
     public function test_admin_rejection_keeps_both_schedules_unchanged(): void
@@ -302,6 +302,24 @@ class RolesAndPiketSwapTest extends TestCase
             'status_pengambilan' => 'sudah_kembali',
         ]);
         $this->assertSame('tersedia', $item->fresh()->status_item);
+    }
+
+    public function test_petugas_pickup_requires_photo_upload(): void
+    {
+        $petugas = User::factory()->create(['role' => 'petugas']);
+        Piket::create([
+            'nama' => $petugas->name,
+            'hari' => 'Senin',
+            'tugas' => 'Mengambil proyektor',
+            'user_id' => $petugas->id,
+        ]);
+
+        $this->actingAs($petugas)
+            ->from(route('petugas.dashboard'))
+            ->post(route('petugas.pengambilan.ambil'))
+            ->assertSessionHasErrors('foto_pengambilan');
+
+        $this->assertDatabaseCount('pengambilans', 0);
     }
 
     public function test_admin_can_update_and_delete_petugas_account(): void
