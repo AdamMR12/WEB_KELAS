@@ -10,22 +10,20 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
-        then: function () {
-            // Modul Kas Kelas (prefix /kas)
-            \Illuminate\Support\Facades\Route::middleware('web')
-                ->group(base_path('routes/kas.php'));
-        },
     )
     ->withMiddleware(function (Middleware $middleware) {
+<<<<<<< HEAD
+        $middleware->alias([
+            'kas'      => \App\Http\Middleware\KasAuth::class,
+            'auto.kas' => \App\Http\Middleware\AutoLoginKas::class,
+=======
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
             'level' => \App\Http\Middleware\CheckLevel::class,
             'kas'   => \App\Http\Middleware\KasAuth::class,
+>>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
         ]);
-
-        // User yang sudah login diarahkan ke dashboard-nya, bukan '/'
-        $middleware->redirectUsersTo(fn () => route(auth()->user()->dashboardRoute()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
