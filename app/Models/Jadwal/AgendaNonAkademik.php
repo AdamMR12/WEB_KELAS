@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Jadwal;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,6 +14,7 @@ class AgendaNonAkademik extends Model
         'nama_agenda',
         'deskripsi',
         'kategori',
+        'jenis',
         'status',
         'koordinator',
         'meta_label',

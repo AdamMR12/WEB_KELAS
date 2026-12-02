@@ -2,14 +2,14 @@
 
 namespace Tests\Feature;
 
-use App\Models\AgendaCategory;
-use App\Models\AgendaNonAkademik;
-use App\Models\AgendaStatus;
-use App\Models\Dosen;
-use App\Models\JadwalAgenda;
-use App\Models\JadwalMk;
-use App\Models\MataKuliah;
-use App\Models\Ruangan;
+use App\Models\Jadwal\AgendaCategory;
+use App\Models\Jadwal\AgendaNonAkademik;
+use App\Models\Jadwal\AgendaStatus;
+use App\Models\Jadwal\Dosen;
+use App\Models\Jadwal\JadwalAgenda;
+use App\Models\Jadwal\JadwalMk;
+use App\Models\Jadwal\MataKuliah;
+use App\Models\Jadwal\Ruangan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -129,6 +129,7 @@ class JadwalIntegrationTest extends TestCase
 
         $this->actingAs($admin)
             ->post('/agenda', [
+                'jenis_agenda' => 'NON_AKADEMIK',
                 'judul' => 'Kumpul Kelas SI-2A',
                 'kategori' => $catKode,
                 'status' => $statusNama,
@@ -137,7 +138,7 @@ class JadwalIntegrationTest extends TestCase
                 'lokasi' => 'Ruang Teori 201',
                 'koordinator' => 'Ketua Kelas',
             ])
-            ->assertRedirect(route('agenda.index', ['kategori' => $catKode]));
+            ->assertRedirect(route('agenda.index', ['jenis' => 'NON_AKADEMIK']));
 
         $agenda = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('nama_agenda', 'Kumpul Kelas SI-2A'))->firstOrFail();
         $this->assertSame('Ruang Teori 201', $agenda->lokasi);
@@ -147,5 +148,112 @@ class JadwalIntegrationTest extends TestCase
             ->assertRedirect();
 
         $this->assertDatabaseMissing('jadwal_agenda', ['id_jadwal' => $agenda->id_jadwal]);
+    }
+
+    public function test_create_forms_use_dmy_date_format_no_prefilled_times_and_no_pilih_on_room(): void
+    {
+        $this->seed();
+        $admin = User::where('level', User::LEVEL_ADMIN)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/jadwal/create?tanggal=2026-11-26')
+            ->assertOk()
+            ->assertSee('value="26/11/2026"', false)
+            ->assertDontSee('value="08:00"', false)
+            ->assertDontSee('value="10:00"', false)
+            ->assertDontSee('Pilih atau ketik ruangan');
+
+        $this->actingAs($admin)
+            ->get('/agenda/create')
+            ->assertOk()
+            ->assertDontSee('value="15:30 WIB"', false)
+            ->assertDontSee('Pilih atau ketik lokasi');
+
+        $this->actingAs($admin)
+            ->post('/jadwal', [
+                'kode_mk' => 'SI302',
+                'nama_matakuliah' => 'Jaringan Komputer',
+                'sks' => 3,
+                'tipe_sks' => 'Teori',
+                'hari' => 'Jumat',
+                'tanggal' => '27/11/2026',
+                'jam_mulai' => '09:00',
+                'jam_selesai' => '11:00',
+                'ruang' => 'Lab Jaringan 2',
+                'dosen' => 'Bu Sari, M.Kom.',
+                'jenis' => 'Mata Kuliah Wajib',
+                'warna_bg' => 'cyan',
+            ])
+            ->assertRedirect(route('jadwal.index', ['tanggal' => '2026-11-27']));
+
+        $catKode = AgendaCategory::firstOrFail()->kode;
+        $statusNama = AgendaStatus::firstOrFail()->nama;
+
+        $this->actingAs($admin)
+            ->post('/agenda', [
+                'jenis_agenda' => 'NON_AKADEMIK',
+                'judul' => 'Seminar Teknologi',
+                'kategori' => $catKode,
+                'status' => $statusNama,
+                'tanggal_mulai' => '28/11/2026',
+                'tanggal_selesai' => '29/11/2026',
+                'waktu' => '13:00 WIB',
+                'lokasi' => 'Aula Utama',
+            ])
+            ->assertRedirect(route('agenda.index', ['jenis' => 'NON_AKADEMIK']));
+
+        $agenda = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('nama_agenda', 'Seminar Teknologi'))->firstOrFail();
+        $this->assertSame('2026-11-28', $agenda->tanggal->format('Y-m-d'));
+        $this->assertSame('2026-11-29', $agenda->tanggal_selesai->format('Y-m-d'));
+    }
+
+    public function test_admin_can_create_and_filter_akademik_and_non_akademik_agendas(): void
+    {
+        $this->seed();
+        $admin = User::where('level', User::LEVEL_ADMIN)->firstOrFail();
+        $catKode = AgendaCategory::firstOrFail()->kode;
+        $statusNama = AgendaStatus::firstOrFail()->nama;
+
+        $this->actingAs($admin)
+            ->post('/agenda', [
+                'jenis_agenda' => 'AKADEMIK',
+                'judul' => 'UAS Semester Ganjil',
+                'status' => $statusNama,
+                'tanggal_mulai' => '14/12/2026',
+                'tanggal_selesai' => '23/12/2026',
+                'sumber' => 'Kalender Akademik Kampus',
+            ])
+            ->assertRedirect(route('agenda.index', ['jenis' => 'AKADEMIK']));
+
+        $this->actingAs($admin)
+            ->post('/agenda', [
+                'jenis_agenda' => 'NON_AKADEMIK',
+                'judul' => 'Rapat Himpunan',
+                'kategori' => $catKode,
+                'status' => $statusNama,
+                'tanggal_mulai' => '10/12/2026',
+                'waktu' => '15:30 WIB',
+                'lokasi' => 'Ruang Sidang',
+            ])
+            ->assertRedirect(route('agenda.index', ['jenis' => 'NON_AKADEMIK']));
+
+        $this->actingAs($admin)
+            ->get('/agenda')
+            ->assertOk()
+            ->assertSee('UAS Semester Ganjil')
+            ->assertSee('Rapat Himpunan')
+            ->assertSee('Semua Agenda (2)')
+            ->assertSee('Akademik (1)')
+            ->assertSee('Non-Akademik (1)');
+
+        $this->actingAs($admin)
+            ->get('/agenda?jenis=AKADEMIK')
+            ->assertOk()
+            ->assertViewHas('agendas', fn ($agendas) => $agendas->pluck('judul')->all() === ['UAS Semester Ganjil']);
+
+        $this->actingAs($admin)
+            ->get('/agenda?jenis=NON_AKADEMIK')
+            ->assertOk()
+            ->assertViewHas('agendas', fn ($agendas) => $agendas->pluck('judul')->all() === ['Rapat Himpunan']);
     }
 }

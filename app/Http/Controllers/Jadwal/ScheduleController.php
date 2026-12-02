@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Jadwal;
 
-use App\Models\Dosen;
-use App\Models\JadwalMk;
-use App\Models\MataKuliah;
-use App\Models\Ruangan;
+use App\Http\Controllers\Controller;
+use App\Models\Jadwal\Dosen;
+use App\Models\Jadwal\JadwalMk;
+use App\Models\Jadwal\MataKuliah;
+use App\Models\Jadwal\Ruangan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -98,6 +99,10 @@ class ScheduleController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'tanggal' => $this->normalizeDateInput($request->input('tanggal')),
+        ]);
+
         $validated = $request->validate([
             'kode_mk' => 'nullable|string|max:20',
             'nama_matakuliah' => 'required|string|max:100',
@@ -197,5 +202,26 @@ class ScheduleController extends Controller
         $dosen->delete();
 
         return back()->with('success', 'Data dosen berhasil dihapus.');
+    }
+
+    private function normalizeDateInput(?string $value): ?string
+    {
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
+
+        $value = trim($value);
+        if (preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $value)) {
+            try {
+                $parsed = Carbon::createFromFormat('d/m/Y', $value);
+                if ($parsed && $parsed->format('d/m/Y') === $value) {
+                    return $parsed->toDateString();
+                }
+            } catch (\Throwable) {
+                return $value;
+            }
+        }
+
+        return $value;
     }
 }

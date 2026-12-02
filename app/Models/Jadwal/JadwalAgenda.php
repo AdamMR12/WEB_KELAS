@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Jadwal;
 
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +45,16 @@ class JadwalAgenda extends Model
     public function getKategoriAttribute(): string
     {
         return $this->agendaNonAkademik?->kategori ?? 'ORGANISASI';
+    }
+
+    public function getJenisAttribute(): string
+    {
+        return $this->agendaNonAkademik?->jenis ?? 'NON_AKADEMIK';
+    }
+
+    public function getIsAkademikAttribute(): bool
+    {
+        return $this->jenis === 'AKADEMIK';
     }
 
     public function getStatusAttribute(): string

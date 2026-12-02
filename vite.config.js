@@ -9,8 +9,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
-                'resources/css/jadwal.css',
-                'resources/js/jadwal.js',
+                'resources/css/jadwal/jadwal.css',
+                'resources/js/jadwal/jadwal.js',
             ],
             refresh: true,
             fonts: [

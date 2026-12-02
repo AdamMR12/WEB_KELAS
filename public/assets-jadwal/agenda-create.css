@@ -1,0 +1,46 @@
+/* External CSS khusus halaman Tambah Agenda (resources/views/jadwal/agenda/create.blade.php) */
+
+.date-input-wrap {
+    position: relative;
+}
+
+.date-input-field {
+    padding-right: 2.75rem;
+}
+
+.date-input-trigger {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.875rem;
+    background: transparent;
+    border: 0;
+}
+
+.date-input-picker {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+}
+
+.agenda-type-icon-non-akademik {
+    background-color: #d1fae5;
+    color: #047857;
+}
+
+.agenda-type-icon-akademik {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.agenda-akademik-banner {
+    background-color: #f0f9ff;
+    border-color: #bae6fd;
+    color: #0369a1;
+}

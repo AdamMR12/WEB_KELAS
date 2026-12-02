@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\AgendaController;
+use App\Http\Controllers\Jadwal\AgendaController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\LogoutController;
@@ -9,7 +9,7 @@ use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemoriLaporanController;
 use App\Http\Controllers\PesanController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\Jadwal\ScheduleController;
 use App\Http\Controllers\SpotifyPlaylistController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -58,8 +58,6 @@ Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
 
     Route::post('/agenda/kategori', [AgendaController::class, 'storeCategory'])->name('agenda.category.store');
     Route::delete('/agenda/kategori/{category}', [AgendaController::class, 'destroyCategory'])->name('agenda.category.destroy');
-    Route::post('/agenda/status', [AgendaController::class, 'storeStatus'])->name('agenda.status.store');
-    Route::delete('/agenda/status/{status}', [AgendaController::class, 'destroyStatus'])->name('agenda.status.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'level:2'])->group(function () {

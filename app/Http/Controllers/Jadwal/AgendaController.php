@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Jadwal;
 
-use App\Models\AgendaCategory;
-use App\Models\AgendaNonAkademik;
-use App\Models\AgendaStatus;
-use App\Models\JadwalAgenda;
-use App\Models\Ruangan;
+use App\Http\Controllers\Controller;
+use App\Models\Jadwal\AgendaCategory;
+use App\Models\Jadwal\AgendaNonAkademik;
+use App\Models\Jadwal\AgendaStatus;
+use App\Models\Jadwal\JadwalAgenda;
+use App\Models\Jadwal\Ruangan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -14,20 +15,28 @@ class AgendaController extends Controller
 {
     public function index(Request $request)
     {
+        $jenis = strtoupper($request->query('jenis', 'SEMUA'));
+        if (! in_array($jenis, ['SEMUA', 'AKADEMIK', 'NON_AKADEMIK'], true)) {
+            $jenis = 'SEMUA';
+        }
         $kategori = strtoupper($request->query('kategori', 'SEMUA'));
 
         $categories = AgendaCategory::all();
-        $statuses = AgendaStatus::all();
 
         $query = JadwalAgenda::with(['agendaNonAkademik', 'ruanganLokasi']);
 
-        if ($kategori !== 'SEMUA') {
+        if ($jenis !== 'SEMUA') {
+            $query->whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', $jenis));
+        } elseif ($kategori !== 'SEMUA') {
             $query->whereHas('agendaNonAkademik', fn ($q) => $q->where('kategori', $kategori));
         }
 
         $agendas = $query->orderBy('tanggal')->orderBy('jam_mulai')->get();
 
         $totalCount = JadwalAgenda::count();
+        $akademikCount = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', 'AKADEMIK'))->count();
+        $nonAkademikCount = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', 'NON_AKADEMIK'))->count();
+
         $categoryCounts = JadwalAgenda::join('agenda_non_akademik', 'jadwal_agenda.id_agenda', '=', 'agenda_non_akademik.id_agenda')
             ->selectRaw('agenda_non_akademik.kategori, count(*) as count')
             ->groupBy('agenda_non_akademik.kategori')
@@ -41,13 +50,15 @@ class AgendaController extends Controller
             ? Carbon::parse($nearest->tanggal)->locale('id')->translatedFormat('d M Y')
             : Carbon::today()->locale('id')->translatedFormat('d M Y');
 
-        return view('agenda.index', compact(
+        return view('jadwal.agenda.index', compact(
             'agendas',
             'categories',
-            'statuses',
             'categoryCounts',
+            'jenis',
             'kategori',
             'totalCount',
+            'akademikCount',
+            'nonAkademikCount',
             'nearestDate'
         ));
     }
@@ -59,13 +70,13 @@ class AgendaController extends Controller
         $defaultDisplay = $today->locale('id')->translatedFormat('l, d M Y');
 
         $categories = AgendaCategory::all();
-        $statuses = AgendaStatus::all();
+        $statuses = $this->getStatuses();
         $ruanganList = Ruangan::orderBy('nama_ruangan')->get();
 
         $firstCatKode = $categories->first()?->kode ?? 'ORGANISASI';
         $selectedKategori = strtoupper($request->query('kategori', $firstCatKode));
 
-        return view('agenda.create', compact(
+        return view('jadwal.agenda.create', compact(
             'defaultDate',
             'defaultDisplay',
             'selectedKategori',
@@ -77,16 +88,29 @@ class AgendaController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge([
+            'tanggal_mulai' => $this->normalizeDateInput($request->input('tanggal_mulai')),
+            'tanggal_selesai' => $this->normalizeDateInput($request->input('tanggal_selesai')),
+        ]);
+
+        $jenis = strtoupper($request->input('jenis_agenda', 'NON_AKADEMIK'));
+        if (! in_array($jenis, ['AKADEMIK', 'NON_AKADEMIK'], true)) {
+            $jenis = 'NON_AKADEMIK';
+        }
+        $isAkademik = $jenis === 'AKADEMIK';
+
         $validated = $request->validate([
+            'jenis_agenda' => 'nullable|string|in:AKADEMIK,NON_AKADEMIK',
             'judul' => 'required|string|max:150',
-            'kategori' => 'required|string|max:100',
+            'kategori' => $isAkademik ? 'nullable|string|max:100' : 'required|string|max:100',
             'status' => 'required|string|max:100',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'tanggal_display' => 'nullable|string|max:100',
-            'waktu' => 'required|string|max:100',
-            'lokasi' => 'required|string|max:100',
+            'waktu' => $isAkademik ? 'nullable|string|max:100' : 'required|string|max:100',
+            'lokasi' => $isAkademik ? 'nullable|string|max:100' : 'required|string|max:100',
             'koordinator' => 'nullable|string|max:150',
+            'sumber' => 'nullable|string|max:150',
             'meta_label' => 'nullable|string|max:100',
             'meta_value' => 'nullable|string|max:150',
             'deskripsi' => 'nullable|string',
@@ -94,16 +118,21 @@ class AgendaController extends Controller
 
         if (empty($validated['tanggal_display'])) {
             $mulai = Carbon::parse($validated['tanggal_mulai'])->locale('id');
-            if (!empty($validated['tanggal_selesai'])) {
+            if (! empty($validated['tanggal_selesai'])) {
                 $selesai = Carbon::parse($validated['tanggal_selesai'])->locale('id');
-                $validated['tanggal_display'] = $mulai->translatedFormat('d') . ' - ' . $selesai->translatedFormat('d M Y');
+                $validated['tanggal_display'] = $mulai->format('d/m/Y').' - '.$selesai->format('d/m/Y');
             } else {
-                $validated['tanggal_display'] = $mulai->translatedFormat('l, d M Y');
+                $validated['tanggal_display'] = $mulai->format('d/m/Y');
             }
         }
 
+        $waktuText = trim($validated['waktu'] ?? '');
+        if ($isAkademik && $waktuText === '') {
+            $waktuText = '-';
+        }
+
         // Ekstrak jam_mulai & jam_selesai dari teks waktu (misal "15:30 WIB" atau "09:00 - 15:00 WIB")
-        preg_match_all('/\b(\d{1,2})[:.](\d{2})\b/', $validated['waktu'], $matches, PREG_SET_ORDER);
+        preg_match_all('/\b(\d{1,2})[:.](\d{2})\b/', $waktuText, $matches, PREG_SET_ORDER);
         $jamMulai = isset($matches[0])
             ? sprintf('%02d:%02d:00', min(23, (int) $matches[0][1]), min(59, (int) $matches[0][2]))
             : '08:00:00';
@@ -111,16 +140,24 @@ class AgendaController extends Controller
             ? sprintf('%02d:%02d:00', min(23, (int) $matches[1][1]), min(59, (int) $matches[1][2]))
             : null;
 
-        $lokasiClean = trim($validated['lokasi']);
+        $lokasiClean = trim($validated['lokasi'] ?? '');
+        if ($isAkademik && $lokasiClean === '') {
+            $lokasiClean = 'Kampus / Portal Akademik';
+        }
         $isOnline = in_array(strtolower($lokasiClean), ['daring', 'online', 'daring / online', '-'], true);
         $ruangan = $isOnline ? null : Ruangan::firstOrCreate(['nama_ruangan' => $lokasiClean]);
+
+        $koordinatorValue = $isAkademik
+            ? (trim($validated['sumber'] ?? '') ?: 'Kalender Akademik Kampus')
+            : ($validated['koordinator'] ?? null);
 
         $agendaMaster = AgendaNonAkademik::create([
             'nama_agenda' => trim($validated['judul']),
             'deskripsi' => $validated['deskripsi'] ?? null,
-            'kategori' => $validated['kategori'],
+            'kategori' => $isAkademik ? 'AKADEMIK' : $validated['kategori'],
+            'jenis' => $jenis,
             'status' => $validated['status'],
-            'koordinator' => $validated['koordinator'] ?? null,
+            'koordinator' => $koordinatorValue,
             'meta_label' => $validated['meta_label'] ?? null,
             'meta_value' => $validated['meta_value'] ?? null,
         ]);
@@ -133,11 +170,11 @@ class AgendaController extends Controller
             'tanggal_display' => $validated['tanggal_display'],
             'jam_mulai' => $jamMulai,
             'jam_selesai' => $jamSelesai,
-            'waktu_label' => $validated['waktu'],
+            'waktu_label' => $waktuText,
         ]);
 
-        return redirect()->route('agenda.index', ['kategori' => $validated['kategori']])
-            ->with('success', 'Agenda non-akademik berhasil ditambahkan!');
+        return redirect()->route('agenda.index', ['jenis' => $jenis])
+            ->with('success', $isAkademik ? 'Agenda akademik berhasil ditambahkan!' : 'Agenda non-akademik berhasil ditambahkan!');
     }
 
     public function destroy(JadwalAgenda $jadwalAgenda)
@@ -161,11 +198,11 @@ class AgendaController extends Controller
             'warna_bg' => 'nullable|string|in:amber,lime,cyan,rose,purple,emerald,navy',
         ]);
 
-        $rawKode = !empty($validated['kode']) ? $validated['kode'] : $validated['nama'];
+        $rawKode = ! empty($validated['kode']) ? $validated['kode'] : $validated['nama'];
         $cleanKode = strtoupper(preg_replace('/[^a-zA-Z0-9_]/', '', str_replace([' ', '-'], '_', $rawKode)));
 
         if (empty($cleanKode)) {
-            $cleanKode = 'CAT_' . time();
+            $cleanKode = 'CAT_'.time();
         }
 
         if (AgendaCategory::where('kode', $cleanKode)->exists()) {
@@ -189,22 +226,39 @@ class AgendaController extends Controller
         return back()->with('success', "Kategori '{$nama}' berhasil dihapus!");
     }
 
-    public function storeStatus(Request $request)
+    private function getStatuses()
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:100|unique:agenda_statuses,nama',
-        ]);
+        $statuses = AgendaStatus::all();
 
-        AgendaStatus::create($validated);
+        if ($statuses->isEmpty()) {
+            foreach (['Wajib', 'Tidak Wajib'] as $defaultStatus) {
+                AgendaStatus::firstOrCreate(['nama' => $defaultStatus]);
+            }
 
-        return back()->with('success', "Status '{$validated['nama']}' berhasil ditambahkan!");
+            $statuses = AgendaStatus::all();
+        }
+
+        return $statuses;
     }
 
-    public function destroyStatus(AgendaStatus $status)
+    private function normalizeDateInput(?string $value): ?string
     {
-        $nama = $status->nama;
-        $status->delete();
+        if ($value === null || trim($value) === '') {
+            return null;
+        }
 
-        return back()->with('success', "Status '{$nama}' berhasil dihapus!");
+        $value = trim($value);
+        if (preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $value)) {
+            try {
+                $parsed = Carbon::createFromFormat('d/m/Y', $value);
+                if ($parsed && $parsed->format('d/m/Y') === $value) {
+                    return $parsed->toDateString();
+                }
+            } catch (\Throwable) {
+                return $value;
+            }
+        }
+
+        return $value;
     }
 }
