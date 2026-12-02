@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Mahasiswa extends Model
 {
@@ -22,11 +23,17 @@ class Mahasiswa extends Model
         'Tanggal_Lahir',
         'Foto',
         'ID_Kelas',
+        'user_id',
     ];
 
     protected $casts = [
-    'Tanggal_Lahir' => 'date',
-];
+        'Tanggal_Lahir' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
 
     public function kelas(): BelongsTo
     {
@@ -36,5 +43,18 @@ class Mahasiswa extends Model
     public function pengurus(): HasOne
     {
         return $this->hasOne(Pengurus::class, 'NIM', 'NIM');
+    }
+
+    public function getFotoUrlAttribute(): ?string
+    {
+        if (empty($this->Foto)) {
+            return null;
+        }
+
+        if (str_starts_with($this->Foto, 'http://') || str_starts_with($this->Foto, 'https://')) {
+            return $this->Foto;
+        }
+
+        return Storage::disk('public')->url($this->Foto);
     }
 }

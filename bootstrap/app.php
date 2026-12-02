@@ -12,9 +12,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+<<<<<<< HEAD
         $middleware->alias([
             'kas'      => \App\Http\Middleware\KasAuth::class,
             'auto.kas' => \App\Http\Middleware\AutoLoginKas::class,
+=======
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'level' => \App\Http\Middleware\CheckLevel::class,
+            'kas'   => \App\Http\Middleware\KasAuth::class,
+>>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

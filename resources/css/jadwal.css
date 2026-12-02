@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@theme {
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --color-brand-canvas: #f8fafc;
+    --color-brand-primary: #1d4ed8;
+    --color-brand-primary-hover: #1e40af;
+    --color-brand-secondary: #0369a1;
+    --color-brand-soft: #dbeafe;
+    --color-brand-accent: #b45309;
+    --color-brand-card: #ffffff;
+    --color-brand-muted: #475569;
+}
+
+/* Light mode theme tokens (Cobalt Blue + Cerulean Blue + Amber) */
+:root {
+    --app-bg: #f8fafc;
+    --card-main-bg: #ffffff;
+    --card-sub-bg: #f8fafc;
+    --text-heading: #0f172a;
+    --text-body: #1e293b;
+    --text-muted: #475569;
+    --border-color: #cbd5e1;
+}
+
+body {
+    background-color: var(--app-bg);
+    color: var(--text-body);
+    font-family: var(--font-sans);
+}
+
+.theme-card-main {
+    background-color: var(--card-main-bg);
+}
+
+.theme-card-sub {
+    background-color: var(--card-sub-bg);
+}
+
+.theme-sidebar {
+    background-color: var(--sidebar-bg);
+}
+
+.theme-heading {
+    color: var(--text-heading);
+}
+
+.theme-muted {
+    color: var(--text-muted);
+}
+
+.theme-border {
+    border-color: var(--border-color);
+}

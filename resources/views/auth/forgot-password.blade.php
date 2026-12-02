@@ -20,15 +20,15 @@
         <div>
             <label class="block text-sm mb-1">Email</label>
             <input type="email" name="email" value="{{ old('email') }}" required
-                   class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                   class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
         </div>
-        <button class="w-full bg-indigo-600 text-white py-2 rounded hover:bg-indigo-700">
+        <button class="w-full bg-[#1D4ED8] text-white py-2 rounded hover:bg-[#1E40AF] transition cursor-pointer">
             Kirim Link Reset
         </button>
     </form>
 
     <p class="text-sm text-center mt-4">
-        <a href="{{ route('login') }}" class="text-indigo-600 hover:underline">Kembali ke login</a>
+        <a href="{{ route('login') }}" class="text-[#1D4ED8] hover:underline">Kembali ke login</a>
     </p>
 </div>
 @endsection
