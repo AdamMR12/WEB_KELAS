@@ -49,11 +49,6 @@
 
         <div class="hbtns">
           <span class="hint" id="whoami">{{ $pengguna->nama_tampil }} ({{ $pengguna->role_label }})</span>
-
-          <form method="POST" action="{{ route('kas.logout') }}">
-            @csrf
-            <button type="submit" class="btn ghost">Keluar</button>
-          </form>
         </div>
 
       </div>

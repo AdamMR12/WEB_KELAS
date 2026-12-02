@@ -1,59 +1,55 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Kas\AnggotaController;
+use App\Http\Controllers\Kas\DashboardController;
+use App\Http\Controllers\Kas\LaporanController;
+use App\Http\Controllers\Kas\PembayaranController;
+use App\Http\Controllers\Kas\PengeluaranController;
+use App\Http\Controllers\Kas\PeriodeController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\EmailVerificationController;
-use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\ResetPasswordController;
 
+/*
+|--------------------------------------------------------------------------
+| Modul Kas Kelas (tanpa halaman login, auto-login sebagai bendahara)
+|--------------------------------------------------------------------------
+*/
 
 Route::get('/', function () {
-    // Halaman utama diarahkan ke modul Kas Kelas.
-    // Jika belum login, middleware 'kas' akan meneruskan ke /kas/login.
     return redirect()->route('kas.dashboard');
 })->name('home');
 
-// Guest (belum login)
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+Route::prefix('kas')->name('kas.')->middleware('auto.kas')->group(function () {
 
-    Route::get('/register', [RegisterController::class, 'showForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->name('register.store');
-    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+    // Semua peran (setelah auto-login): dashboard dan daftar anggota
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index');
 
-    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showForm'])->name('password.reset');
-    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
-});
+    // Admin: kelola data anggota
+    Route::middleware('kas:admin')->group(function () {
+        Route::post('/anggota', [AnggotaController::class, 'store'])->name('anggota.store');
+        Route::put('/anggota/{anggota}', [AnggotaController::class, 'update'])->name('anggota.update');
+        Route::patch('/anggota/{anggota}/nonaktif', [AnggotaController::class, 'nonaktifkan'])->name('anggota.nonaktif');
+    });
 
-// Logout
-Route::post('/logout', [LogoutController::class, 'logout'])
-    ->middleware('auth')
-    ->name('logout');
+    // Bendahara/admin: periode iuran, pembayaran, pengeluaran
+    Route::middleware('kas:admin,bendahara')->group(function () {
+        Route::get('/periode', [PeriodeController::class, 'index'])->name('periode.index');
+        Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
+        Route::put('/periode/{periode}', [PeriodeController::class, 'update'])->name('periode.update');
+        Route::delete('/periode/{periode}', [PeriodeController::class, 'destroy'])->name('periode.destroy');
 
-// Dashboard per level
-Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('dashboard.admin');
-});
+        Route::get('/pembayaran', [PembayaranController::class, 'index'])->name('pembayaran.index');
+        Route::post('/pembayaran', [PembayaranController::class, 'store'])->name('pembayaran.store');
+        Route::delete('/pembayaran/{pembayaran}', [PembayaranController::class, 'destroy'])->name('pembayaran.destroy');
 
-Route::middleware(['auth', 'verified', 'level:2'])->group(function () {
-    Route::get('/user/dashboard', [DashboardController::class, 'user'])->name('dashboard.user');
-});
+        Route::get('/pengeluaran', [PengeluaranController::class, 'index'])->name('pengeluaran.index');
+        Route::post('/pengeluaran', [PengeluaranController::class, 'store'])->name('pengeluaran.store');
+        Route::put('/pengeluaran/{pengeluaran}', [PengeluaranController::class, 'update'])->name('pengeluaran.update');
+        Route::delete('/pengeluaran/{pengeluaran}', [PengeluaranController::class, 'destroy'])->name('pengeluaran.destroy');
+    });
 
-// Verifikasi email
-Route::middleware('auth')->group(function () {
-    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])
-        ->name('verification.notice');
-
-    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
-        ->middleware(['signed', 'throttle:6,1'])
-        ->name('verification.verify');
-
-    Route::post('/email/verification-notification', [EmailVerificationController::class, 'send'])
-        ->middleware('throttle:6,1')
-        ->name('verification.send');
+    // Admin dan bendahara: laporan kas
+    Route::middleware('kas:admin,bendahara')->group(function () {
+        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+    });
 });
