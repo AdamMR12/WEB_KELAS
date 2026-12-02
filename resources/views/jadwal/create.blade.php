@@ -1,6 +1,14 @@
-@extends('layouts.jadwal')
+@extends('jadwal.layout')
 
 @section('title', 'Tambah Jadwal Perkuliahan')
+
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets-jadwal/jadwal-create.css') }}?v=1">
+@endpush
+
+@push('scripts')
+    <script defer src="{{ asset('assets-jadwal/jadwal-create.js') }}?v=1"></script>
+@endpush
 
 @section('page_title', 'Tambah Jadwal Perkuliahan')
 @section('page_subtitle', 'Semester Ganjil 2026/2027 | D3 Sistem Informasi')
@@ -100,27 +108,56 @@
             </div>
 
             <!-- 3. Tanggal & Jam Kuliah -->
+            @php
+                $tanggalRaw = old('tanggal', $selectedDate);
+                $tanggalDisplay = $tanggalRaw;
+                $tanggalIso = $selectedDate;
+                if ($tanggalRaw && preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalRaw)) {
+                    $tanggalDisplay = \Carbon\Carbon::createFromFormat('Y-m-d', $tanggalRaw)->format('d/m/Y');
+                    $tanggalIso = $tanggalRaw;
+                } elseif ($tanggalRaw && preg_match('/^\d{2}\/\d{2}\/\d{4}$/', $tanggalRaw)) {
+                    try {
+                        $tanggalIso = \Carbon\Carbon::createFromFormat('d/m/Y', $tanggalRaw)->format('Y-m-d');
+                    } catch (\Throwable) {
+                    }
+                }
+            @endphp
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label for="tanggal" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
                         Tanggal <span class="text-red-500">*</span>
                     </label>
-                    <input type="date" id="tanggal" name="tanggal" value="{{ old('tanggal', $selectedDate) }}" required
-                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition">
+                    <div class="date-input-wrap">
+                        <input type="text" id="tanggal" name="tanggal" value="{{ $tanggalDisplay }}" required
+                               placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" pattern="\d{2}/\d{2}/\d{4}"
+                               class="w-full px-4 py-3 date-input-field rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
+                        <button type="button" data-date-trigger="tanggal"
+                                class="date-input-trigger text-slate-400 hover:text-[#1D4ED8] transition cursor-pointer"
+                                title="Buka kalender">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </button>
+                        <input type="date" id="tanggal_picker" value="{{ $tanggalIso }}" tabindex="-1" aria-hidden="true"
+                               class="date-input-picker">
+                    </div>
                 </div>
                 <div>
                     <label for="jam_mulai" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
                         Jam Mulai <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" id="jam_mulai" name="jam_mulai" value="{{ old('jam_mulai', '08:00') }}" required placeholder="08:00"
-                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition">
+                    <input type="text" id="jam_mulai" name="jam_mulai" value="{{ old('jam_mulai') }}" required placeholder="08:00"
+                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
                 </div>
                 <div>
                     <label for="jam_selesai" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
                         Jam Selesai <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" id="jam_selesai" name="jam_selesai" value="{{ old('jam_selesai', '10:00') }}" required placeholder="10:00"
-                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition">
+                    <input type="text" id="jam_selesai" name="jam_selesai" value="{{ old('jam_selesai') }}" required placeholder="10:00"
+                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
                 </div>
             </div>
 
@@ -144,7 +181,7 @@
                     <label for="ruang" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
                         Ruang Kuliah / Lab <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" id="ruang" name="ruang" list="ruangList" value="{{ old('ruang') }}" required placeholder="Pilih atau ketik ruangan"
+                    <input type="text" id="ruang" name="ruang" list="ruangList" value="{{ old('ruang') }}" required placeholder="Ketik ruangan"
                            class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
                     <datalist id="ruangList">
                         @foreach($ruanganList as $r)
@@ -162,7 +199,6 @@
                 <select id="jenis" name="jenis"
                         class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition">
                     <option value="Mata Kuliah Wajib" {{ old('jenis') === 'Mata Kuliah Wajib' ? 'selected' : '' }}>Mata Kuliah Wajib</option>
-                    <option value="Mata Kuliah Pilihan" {{ old('jenis') === 'Mata Kuliah Pilihan' ? 'selected' : '' }}>Mata Kuliah Pilihan</option>
                     <option value="Kuliah Pengganti" {{ old('jenis') === 'Kuliah Pengganti' ? 'selected' : '' }}>Kuliah Pengganti</option>
                 </select>
             </div>
@@ -301,7 +337,10 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" class="px-2.5 py-1 rounded-lg bg-[#DBEAFE] text-[#1E3A8A] font-semibold hover:bg-[#BFDBFE] cursor-pointer"
-                                    onclick="document.getElementById('kode_mk').value=@js($mk->kode_mk === '-' ? '' : $mk->kode_mk);document.getElementById('nama_matakuliah').value=@js($mk->nama_mk);document.getElementById('sks').value=@js($mk->sks);">
+                                    data-fill-mk
+                                    data-kode="{{ $mk->kode_mk === '-' ? '' : $mk->kode_mk }}"
+                                    data-nama="{{ $mk->nama_mk }}"
+                                    data-sks="{{ $mk->sks }}">
                                 Pakai
                             </button>
                             <form action="{{ route('jadwal.mk.destroy', $mk) }}" method="POST" onsubmit="return confirm('Hapus mata kuliah {{ $mk->nama_mk }}?')">
@@ -338,7 +377,9 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" class="px-2.5 py-1 rounded-lg bg-[#DBEAFE] text-[#1E3A8A] font-semibold hover:bg-[#BFDBFE] cursor-pointer"
-                                    onclick="document.getElementById('dosen').value=@js($d->nama);document.getElementById('nip').value=@js($d->nip && $d->nip !== '-' ? $d->nip : '');">
+                                    data-fill-dosen
+                                    data-nama="{{ $d->nama }}"
+                                    data-nip="{{ $d->nip && $d->nip !== '-' ? $d->nip : '' }}">
                                 Pakai
                             </button>
                             <form action="{{ route('jadwal.dosen.destroy', $d) }}" method="POST" onsubmit="return confirm('Hapus dosen {{ $d->nama }}?')">
@@ -357,23 +398,4 @@
         </section>
     </div>
 </div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const dateInput = document.getElementById('tanggal');
-        const daySelect = document.getElementById('hari');
-        const daysMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-
-        if (dateInput && daySelect) {
-            dateInput.addEventListener('change', function () {
-                if (!this.value) return;
-                const d = new Date(this.value + 'T00:00:00');
-                const dayName = daysMap[d.getDay()];
-                if (dayName) {
-                    daySelect.value = dayName;
-                }
-            });
-        }
-    });
-</script>
 @endsection

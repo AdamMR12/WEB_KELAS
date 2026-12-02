@@ -1,4 +1,4 @@
-@extends('layouts.jadwal')
+@extends('jadwal.layout')
 
 @section('title', 'Jadwal Perkuliahan')
 
@@ -157,9 +157,6 @@
                     <h2 class="text-base md:text-lg font-bold theme-heading tracking-tight capitalize">
                         {{ $formattedDate }}
                     </h2>
-                    <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#DBEAFE] text-[#1E3A8A]">
-                        Pekan Perkuliahan Reguler
-                    </span>
                 </div>
 
                 <div class="flex items-center gap-2">

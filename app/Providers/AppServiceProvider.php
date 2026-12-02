@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\JadwalAgenda;
-use App\Models\JadwalMk;
+use App\Models\Jadwal\JadwalAgenda;
+use App\Models\Jadwal\JadwalMk;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;

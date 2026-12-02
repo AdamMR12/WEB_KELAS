@@ -1,0 +1,30 @@
+/* External CSS khusus halaman Tambah Jadwal (resources/views/jadwal/create.blade.php) */
+
+.date-input-wrap {
+    position: relative;
+}
+
+.date-input-field {
+    padding-right: 2.75rem;
+}
+
+.date-input-trigger {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 0.875rem;
+    background: transparent;
+    border: 0;
+}
+
+.date-input-picker {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+}

@@ -1,30 +1,42 @@
 <?php
 
-<<<<<<< HEAD
+use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Jadwal\AgendaController;
+use App\Http\Controllers\Jadwal\ScheduleController;
 use App\Http\Controllers\Kas\AnggotaController;
-use App\Http\Controllers\Kas\DashboardController;
+use App\Http\Controllers\Kas\DashboardController as KasDashboardController;
 use App\Http\Controllers\Kas\LaporanController;
 use App\Http\Controllers\Kas\PembayaranController;
 use App\Http\Controllers\Kas\PengeluaranController;
 use App\Http\Controllers\Kas\PeriodeController;
-use Illuminate\Support\Facades\Route;
-=======
-use App\Http\Controllers\AgendaController;
-use App\Http\Controllers\AlbumController;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemoriLaporanController;
 use App\Http\Controllers\PesanController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SpotifyPlaylistController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\EmailVerificationController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\ResetPasswordController;
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
+
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route(auth()->user()->dashboardRoute());
+    }
+
+    return redirect()->route('login');
+})->name('home');
+
+// Lupa password (tamu)
+// CATATAN: route login & reset password tidak ada di file konflik ini.
+// Salin dari versi main jika sebelumnya ada (LoginController, ResetPasswordController).
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -32,28 +44,11 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-<<<<<<< HEAD
-    return redirect()->route('kas.dashboard');
-=======
-    if (auth()->check()) {
-        return redirect()->route(auth()->user()->dashboardRoute());
-    }
-
-    return redirect()->route('login');
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
-})->name('home');
-
 Route::prefix('kas')->name('kas.')->middleware('auto.kas')->group(function () {
 
-<<<<<<< HEAD
     // Semua peran (setelah auto-login): dashboard dan daftar anggota
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [KasDashboardController::class, 'index'])->name('dashboard');
     Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index');
-=======
-    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
 
     // Admin: kelola data anggota
     Route::middleware('kas:admin')->group(function () {
@@ -84,8 +79,6 @@ Route::prefix('kas')->name('kas.')->middleware('auto.kas')->group(function () {
         Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
     });
 });
-<<<<<<< HEAD
-=======
 
 // Logout
 Route::post('/logout', [LogoutController::class, 'logout'])
@@ -108,8 +101,6 @@ Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
 
     Route::post('/agenda/kategori', [AgendaController::class, 'storeCategory'])->name('agenda.category.store');
     Route::delete('/agenda/kategori/{category}', [AgendaController::class, 'destroyCategory'])->name('agenda.category.destroy');
-    Route::post('/agenda/status', [AgendaController::class, 'storeStatus'])->name('agenda.status.store');
-    Route::delete('/agenda/status/{status}', [AgendaController::class, 'destroyStatus'])->name('agenda.status.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'level:2'])->group(function () {
@@ -170,4 +161,3 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
