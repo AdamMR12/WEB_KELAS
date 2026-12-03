@@ -1,0 +1,26 @@
+/* External CSS khusus halaman Agenda (resources/views/jadwal/agenda/index.blade.php) */
+
+.agenda-card-akademik {
+    background-color: #f0f9ff;
+    border-color: #bae6fd;
+}
+
+.agenda-card-akademik-footer {
+    border-top-color: #bae6fd;
+}
+
+.agenda-legend-dot-akademik {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: #1d4ed8;
+    display: inline-block;
+}
+
+.agenda-legend-dot-non-akademik {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 9999px;
+    background-color: #10b981;
+    display: inline-block;
+}

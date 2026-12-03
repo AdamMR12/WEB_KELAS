@@ -10,14 +10,19 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            require __DIR__.'/../routes/piket.php';
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
-    $middleware->alias([
-            'level' => \App\Http\Middleware\CheckLevel::class,
-        ]);
+        $middleware->trustProxies(at: '*');
 
-        // User yang sudah login diarahkan ke dashboard-nya, bukan '/'
-        $middleware->redirectUsersTo(fn () => route(auth()->user()->dashboardRoute()));
+        $middleware->alias([
+            'level'    => \App\Http\Middleware\CheckLevel::class,
+            'role'     => \App\Http\Middleware\EnsureUserHasRole::class,
+            'kas'      => \App\Http\Middleware\KasAuth::class,
+            'auto.kas' => \App\Http\Middleware\AutoLoginKas::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

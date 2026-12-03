@@ -71,7 +71,7 @@
     <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
         <div class="flex items-center justify-between mb-4">
             <p class="text-xs text-slate-500">Total ditemukan <strong class="text-slate-700">{{ $daftarMahasiswa->total() }}</strong> mahasiswa.</p>
-            <a href="{{ route('laporan.index', ['jenis' => 'mahasiswa', 'kelas' => $kelasId, 'jabatan' => $jabatanId]) }}"
+            <a href="{{ route('laporan-kelas.index', ['jenis' => 'mahasiswa', 'kelas' => $kelasId, 'jabatan' => $jabatanId]) }}"
                class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
                 Export Laporan &rarr;
             </a>

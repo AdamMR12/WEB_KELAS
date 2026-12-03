@@ -12,6 +12,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             KelasSeeder::class,
             JabatanSeeder::class,
+            KasSeeder::class,
+            JadwalSeeder::class,
         ]);
     }
 }

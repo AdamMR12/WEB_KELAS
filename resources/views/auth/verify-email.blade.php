@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Verifikasi Email')
+@section('title', 'Verifikasi Email - Web Kelas')
 
 @section('content')
 <div class="max-w-md mx-auto bg-white rounded-lg shadow p-6 text-center">
@@ -16,7 +16,7 @@
 
     <form method="POST" action="{{ route('verification.send') }}" class="mb-3">
         @csrf
-        <button class="text-indigo-600 hover:underline text-sm">Kirim ulang link verifikasi</button>
+        <button class="text-[#1D4ED8] hover:underline text-sm">Kirim ulang link verifikasi</button>
     </form>
 
     <form method="POST" action="{{ route('logout') }}">
