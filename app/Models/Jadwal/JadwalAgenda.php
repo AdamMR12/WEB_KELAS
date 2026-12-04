@@ -9,11 +9,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class JadwalAgenda extends Model
 {
     protected $table = 'jadwal_agenda';
+
     protected $primaryKey = 'id_jadwal';
 
     protected $fillable = [
-        'id_agenda',
-        'id_ruangan',
+        'id_non_akademik',
+        'id_akademik',
         'tanggal',
         'tanggal_selesai',
         'tanggal_display',
@@ -29,27 +30,27 @@ class JadwalAgenda extends Model
 
     public function agendaNonAkademik(): BelongsTo
     {
-        return $this->belongsTo(AgendaNonAkademik::class, 'id_agenda', 'id_agenda');
+        return $this->belongsTo(AgendaNonAkademik::class, 'id_non_akademik', 'id_non_akademik');
     }
 
-    public function ruanganLokasi(): BelongsTo
+    public function agendaAkademik(): BelongsTo
     {
-        return $this->belongsTo(Ruangan::class, 'id_ruangan', 'id_ruangan');
+        return $this->belongsTo(AgendaAkademik::class, 'id_akademik', 'id_akademik');
     }
 
     public function getJudulAttribute(): string
     {
-        return $this->agendaNonAkademik?->nama_agenda ?? '-';
+        return $this->agendaAkademik?->nama_agenda ?? $this->agendaNonAkademik?->nama_agenda ?? '-';
     }
 
     public function getKategoriAttribute(): string
     {
-        return $this->agendaNonAkademik?->kategori ?? 'ORGANISASI';
+        return $this->id_akademik !== null ? 'AKADEMIK' : ($this->agendaNonAkademik?->kategori ?? 'ORGANISASI');
     }
 
     public function getJenisAttribute(): string
     {
-        return $this->agendaNonAkademik?->jenis ?? 'NON_AKADEMIK';
+        return $this->id_akademik !== null ? 'AKADEMIK' : 'NON_AKADEMIK';
     }
 
     public function getIsAkademikAttribute(): bool
@@ -59,32 +60,24 @@ class JadwalAgenda extends Model
 
     public function getStatusAttribute(): string
     {
-        return $this->agendaNonAkademik?->status ?? 'Mendatang';
+        return $this->agendaAkademik?->status ?? $this->agendaNonAkademik?->status ?? 'Mendatang';
     }
 
     public function getDeskripsiAttribute(): ?string
     {
-        return $this->agendaNonAkademik?->deskripsi;
+        return $this->agendaAkademik?->deskripsi ?? $this->agendaNonAkademik?->deskripsi;
     }
 
     public function getKoordinatorAttribute(): ?string
     {
-        return $this->agendaNonAkademik?->koordinator;
-    }
-
-    public function getMetaLabelAttribute(): ?string
-    {
-        return $this->agendaNonAkademik?->meta_label;
-    }
-
-    public function getMetaValueAttribute(): ?string
-    {
-        return $this->agendaNonAkademik?->meta_value;
+        return $this->agendaAkademik?->sumber ?? $this->agendaNonAkademik?->koordinator;
     }
 
     public function getLokasiAttribute(): string
     {
-        return $this->ruanganLokasi?->nama_ruangan ?? 'Daring / Online';
+        return $this->agendaAkademik?->ruanganLokasi?->nama_ruangan
+            ?? $this->agendaNonAkademik?->tempat
+            ?? 'Daring / Online';
     }
 
     public function getTanggalMulaiAttribute(): ?Carbon
@@ -94,27 +87,30 @@ class JadwalAgenda extends Model
 
     public function getTanggalDisplayAttribute(?string $value): string
     {
-        if (!empty($value)) {
+        if (! empty($value)) {
             return $value;
         }
-        if (!$this->tanggal) {
+        if (! $this->tanggal) {
             return '-';
         }
         $mulai = Carbon::parse($this->tanggal)->locale('id');
         if ($this->tanggal_selesai) {
             $selesai = Carbon::parse($this->tanggal_selesai)->locale('id');
-            return $mulai->translatedFormat('d') . ' - ' . $selesai->translatedFormat('d M Y');
+
+            return $mulai->translatedFormat('d').' - '.$selesai->translatedFormat('d M Y');
         }
+
         return $mulai->translatedFormat('l, d M Y');
     }
 
     public function getWaktuAttribute(): string
     {
-        if (!empty($this->waktu_label)) {
+        if (! empty($this->waktu_label)) {
             return $this->waktu_label;
         }
         $start = $this->jam_mulai ? substr((string) $this->jam_mulai, 0, 5) : '00:00';
-        $end = $this->jam_selesai ? ' - ' . substr((string) $this->jam_selesai, 0, 5) : '';
+        $end = $this->jam_selesai ? ' - '.substr((string) $this->jam_selesai, 0, 5) : '';
+
         return "{$start}{$end} WIB";
     }
 }

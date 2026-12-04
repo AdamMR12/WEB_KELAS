@@ -9,6 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::table('migrations')->where('migration', '2026_11_27_000001_make_dosen_nip_nullable')->exists()) {
+            return;
+        }
+
         Schema::table('dosen', function (Blueprint $table) {
             $table->string('nip', 30)->nullable()->change();
         });
@@ -16,6 +20,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::table('migrations')->where('migration', '2026_11_27_000001_make_dosen_nip_nullable')->exists()) {
+            return;
+        }
+
         DB::table('dosen')->whereNull('nip')->update(['nip' => '']);
 
         Schema::table('dosen', function (Blueprint $table) {

@@ -8,21 +8,20 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class AgendaNonAkademik extends Model
 {
     protected $table = 'agenda_non_akademik';
-    protected $primaryKey = 'id_agenda';
+
+    protected $primaryKey = 'id_non_akademik';
 
     protected $fillable = [
         'nama_agenda',
         'deskripsi',
         'kategori',
-        'jenis',
         'status',
         'koordinator',
-        'meta_label',
-        'meta_value',
+        'tempat',
     ];
 
     public function jadwalAgenda(): HasMany
     {
-        return $this->hasMany(JadwalAgenda::class, 'id_agenda', 'id_agenda');
+        return $this->hasMany(JadwalAgenda::class, 'id_non_akademik', 'id_non_akademik');
     }
 }

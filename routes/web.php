@@ -30,12 +30,16 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
-// Lupa password (tamu)
-// CATATAN: route login & reset password tidak ada di file konflik ini.
-// Salin dari versi main jika sebelumnya ada (LoginController, ResetPasswordController).
+// Autentikasi pengguna
 Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
 /*

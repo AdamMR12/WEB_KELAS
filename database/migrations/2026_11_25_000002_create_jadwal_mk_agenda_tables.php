@@ -2,12 +2,17 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('jadwal_mk')) {
+            return;
+        }
+
         Schema::create('jadwal_mk', function (Blueprint $table) {
             $table->id('id_jadwal');
             $table->foreignId('id_mk')->constrained('mata_kuliah', 'id_mk')->cascadeOnUpdate()->restrictOnDelete();
@@ -41,6 +46,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::table('migrations')->where('migration', '2026_11_25_000002_create_jadwal_transaksi_tables')->exists()) {
+            return;
+        }
+
         Schema::dropIfExists('jadwal_agenda');
         Schema::dropIfExists('jadwal_mk');
     }
