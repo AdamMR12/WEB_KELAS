@@ -1,40 +1,91 @@
 @extends('layouts.app')
 
-@section('title', 'Data Mahasiswa â€” Memory Wall')
+@section('title', 'Data Mahasiswa - Web Kelas')
 
 @section('content')
-<div class="space-y-6">
-    {{-- Header --}}
-    <section class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-900 to-indigo-700 text-white shadow-lg">
-        <div class="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="space-y-1.5">
-                <div class="flex items-center gap-2 text-xs text-indigo-200">
-                    <a href="{{ route(auth()->user()->dashboardRoute()) }}" class="hover:text-white transition">&larr; Dashboard</a>
-                    <span>/</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Data Mahasiswa</span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Data Mahasiswa</h1>
-                <p class="text-sm text-indigo-100/90">Daftar, cari, filter, dan kelola data anggota kelas beserta jabatan kepengurusan.</p>
-            </div>
+<div class="max-w-7xl mx-auto space-y-6">
 
-            @if($isAdmin)
-                <a href="{{ route('mahasiswa.create') }}"
-                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm shadow-sm transition shrink-0">
-                    + Tambah Mahasiswa
-                </a>
-            @endif
+    {{-- Header Section --}}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div>
+            <div class="flex items-center space-x-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DBEAFE] text-[#1E3A8A] border border-[#BFDBFE]">
+                    Database Mahasiswa
+                </span>
+                <span class="text-xs text-slate-500">Web Kelas • Kelompok 4</span>
+            </div>
+            <h1 class="text-xl sm:text-3xl font-black text-[#0F172A] mt-1 tracking-tight">
+                Data Mahasiswa Kelas
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Direktori akademik mahasiswa aktif Program Studi D-III Sistem Informasi POLSUB
+            </p>
         </div>
-    </section>
 
-    {{-- Filter & Pencarian --}}
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
-        <form method="GET" action="{{ route('mahasiswa.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-            <div class="lg:col-span-5">
-                <input type="text" name="q" value="{{ $search }}" placeholder="Cari berdasarkan NIM atau nama mahasiswa..."
-                       class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        @if($isAdmin)
+        <div class="flex items-center gap-2">
+            <button type="button" onclick="openModal('modal-add-mhs')"
+                    class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-[#0369A1] hover:from-[#1E40AF] hover:to-[#075985] text-white text-xs font-extrabold shadow-md shadow-[#1D4ED8]/20 transition flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Tambah Mahasiswa</span>
+            </button>
+        </div>
+        @endif
+    </div>
+
+    {{-- Quick Stats Bar --}}
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
+        <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-bold text-base flex-shrink-0">
+                <i class="fa-solid fa-users"></i>
             </div>
-            <div class="lg:col-span-3">
-                <select name="kelas" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="min-w-0">
+                <span class="text-[10px] font-black uppercase text-slate-400 block truncate">Total Siswa</span>
+                <span class="text-lg font-black text-[#0F172A] leading-tight">{{ $stats['total'] }}</span>
+            </div>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#1E3A8A] flex items-center justify-center font-bold text-base flex-shrink-0">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] font-black uppercase text-slate-400 block truncate">Pengurus</span>
+                <span class="text-lg font-black text-[#1D4ED8] leading-tight">{{ $stats['pengurus'] }}</span>
+            </div>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#0369A1] flex items-center justify-center font-bold text-base flex-shrink-0">
+                <i class="fa-solid fa-mars"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] font-black uppercase text-slate-400 block truncate">Laki-laki</span>
+                <span class="text-lg font-black text-[#0369A1] leading-tight">{{ $stats['laki_laki'] }}</span>
+            </div>
+        </div>
+        <div class="bg-white p-3.5 sm:p-4 rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-base flex-shrink-0">
+                <i class="fa-solid fa-venus"></i>
+            </div>
+            <div class="min-w-0">
+                <span class="text-[10px] font-black uppercase text-slate-400 block truncate">Perempuan</span>
+                <span class="text-lg font-black text-rose-700 leading-tight">{{ $stats['perempuan'] }}</span>
+            </div>
+        </div>
+    </div>
+
+    {{-- Search & Filter Form --}}
+    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm p-3.5 sm:p-5">
+        <form action="{{ route('mahasiswa.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3 items-center">
+            <div class="relative sm:col-span-5">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" name="q" value="{{ $search }}" placeholder="Cari NIM, Nama Mahasiswa, atau Jabatan..."
+                       class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] text-xs sm:text-sm font-medium">
+            </div>
+
+            <div class="sm:col-span-3">
+                <select name="kelas" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-[#1D4ED8]">
                     <option value="">Semua Kelas</option>
                     @foreach($daftarKelas as $kls)
                         <option value="{{ $kls->ID_Kelas }}" {{ $kelasId == $kls->ID_Kelas ? 'selected' : '' }}>
@@ -43,126 +94,422 @@
                     @endforeach
                 </select>
             </div>
-            <div class="lg:col-span-2">
-                <select name="jabatan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+
+            <div class="sm:col-span-2">
+                <select name="jabatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:ring-2 focus:ring-[#1D4ED8]">
                     <option value="">Semua Peran</option>
                     @foreach($daftarJabatan as $jab)
                         <option value="{{ $jab->ID_Jabatan }}" {{ $jabatanId == $jab->ID_Jabatan ? 'selected' : '' }}>
                             {{ $jab->Nama_Jabatan }}
                         </option>
                     @endforeach
-                    <option value="anggota" {{ $jabatanId === 'anggota' ? 'selected' : '' }}>Anggota Biasa</option>
+                    <option value="anggota" {{ $jabatanId === 'anggota' ? 'selected' : '' }}>Anggota</option>
                 </select>
             </div>
-            <div class="lg:col-span-2 flex items-center gap-2">
-                <button type="submit" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
-                    Filter
+
+            <div class="sm:col-span-2 flex items-center gap-2">
+                <button type="submit" class="flex-1 px-4 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white font-extrabold text-xs transition shadow-sm">
+                    <i class="fa-solid fa-filter mr-1"></i> Cari
                 </button>
                 @if($search !== '' || $kelasId || $jabatanId)
-                    <a href="{{ route('mahasiswa.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-medium">
+                    <a href="{{ route('mahasiswa.index') }}" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition">
                         Reset
                     </a>
                 @endif
             </div>
         </form>
-    </section>
+    </div>
 
-    {{-- Tabel Data Mahasiswa --}}
-    <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
-        <div class="flex items-center justify-between mb-4">
-            <p class="text-xs text-slate-500">Total ditemukan <strong class="text-slate-700">{{ $daftarMahasiswa->total() }}</strong> mahasiswa.</p>
+    {{-- Notifikasi jika tidak ditemukan --}}
+    @if($notFound)
+    <div class="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-amber-50 border border-amber-200 text-center shadow-xs">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg mx-auto mb-2.5">
+            <i class="fa-solid fa-user-xmark"></i>
+        </div>
+        <h3 class="text-sm sm:text-base font-black text-amber-900">Data mahasiswa tidak ditemukan</h3>
+        <p class="text-xs text-amber-700 mt-1 max-w-sm mx-auto">
+            Tidak ada data mahasiswa yang cocok dengan filter atau kata kunci pencarian Anda.
+        </p>
+        <div class="mt-4">
+            <a href="{{ route('mahasiswa.index') }}" class="px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-xl text-xs font-bold inline-block shadow-sm transition">
+                Tampilkan Semua Mahasiswa
+            </a>
+        </div>
+    </div>
+    @endif
+
+    {{-- 1. TAMPILAN DESKTOP: TABEL RESMI --}}
+    <div class="hidden md:block bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-200/80 bg-[#F8FAFC] text-slate-500 text-[11px] font-black uppercase tracking-wider">
+                        <th class="py-4 px-6">Mahasiswa</th>
+                        <th class="py-4 px-6">NIM</th>
+                        <th class="py-4 px-6">Kelas</th>
+                        <th class="py-4 px-6">Jabatan</th>
+                        <th class="py-4 px-6">Gender</th>
+                        <th class="py-4 px-6 text-center">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                    @forelse($daftarMahasiswa as $mhs)
+                    @php
+                        $jabatanNama = $mhs->pengurus?->jabatan?->Nama_Jabatan ?? 'Anggota';
+                        $emailMhs    = $mhs->pengurus?->Email ?? $mhs->Email ?? '-';
+                        $noHpMhs     = $mhs->pengurus?->No_WhatsApp ?? $mhs->No_HP ?? '';
+                        $editPayload = [
+                            'nim'           => $mhs->NIM,
+                            'nama'          => $mhs->Nama_Mahasiswa,
+                            'id_kelas'      => $mhs->ID_Kelas,
+                            'id_jabatan'    => $mhs->pengurus?->ID_Jabatan ?? '',
+                            'gender'        => $mhs->Gender ?? 'Laki-laki',
+                            'tanggal_lahir' => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
+                            'email'         => $emailMhs === '-' ? '' : $emailMhs,
+                            'no_hp'         => $noHpMhs,
+                        ];
+                    @endphp
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center space-x-3">
+                                @if($mhs->foto_url)
+                                    <img src="{{ $mhs->foto_url }}" alt="{{ $mhs->Nama_Mahasiswa }}" class="w-9 h-9 rounded-xl object-cover border border-[#BFDBFE]">
+                                @else
+                                    <div class="w-9 h-9 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] font-black text-xs flex items-center justify-center">
+                                        {{ strtoupper(substr($mhs->Nama_Mahasiswa, 0, 1)) }}
+                                    </div>
+                                @endif
+                                <div>
+                                    <h4 class="font-bold text-[#0F172A] leading-snug">{{ $mhs->Nama_Mahasiswa }}</h4>
+                                    <span class="text-[11px] text-slate-400">{{ $emailMhs }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 font-mono font-bold text-slate-700 whitespace-nowrap">{{ $mhs->NIM }}</td>
+                        <td class="py-4 px-6 text-slate-600">
+                            <span class="px-2 py-0.5 rounded-lg text-xs bg-slate-100 font-semibold text-slate-700">
+                                {{ $mhs->kelas?->Nama_Kelas ?? $mhs->ID_Kelas }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6">
+                            @php $jabLower = strtolower($jabatanNama); @endphp
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-black
+                                {{ str_contains($jabLower, 'ketua') && !str_contains($jabLower, 'wakil') ? 'bg-amber-100 text-amber-800 border border-amber-200' : '' }}
+                                {{ str_contains($jabLower, 'wakil') ? 'bg-[#DBEAFE] text-[#1E3A8A] border border-[#BFDBFE]' : '' }}
+                                {{ str_contains($jabLower, 'sekretaris') || str_contains($jabLower, 'bendahara') ? 'bg-sky-100 text-[#0369A1] border border-sky-200' : '' }}
+                                {{ $jabLower === 'anggota' ? 'bg-slate-100 text-slate-600' : '' }}
+                            ">
+                                {{ $jabatanNama }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-xs text-slate-500 whitespace-nowrap">{{ $mhs->Gender ?? 'Laki-laki' }}</td>
+                        <td class="py-4 px-6 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center space-x-1.5">
+                                <a href="{{ route('mahasiswa.show', $mhs->NIM) }}"
+                                   class="px-3 py-1.5 rounded-xl bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#1E3A8A] text-xs font-bold transition flex items-center space-x-1" title="Lihat Detail">
+                                    <i class="fa-solid fa-eye text-[11px]"></i>
+                                    <span>Detail</span>
+                                </a>
+
+                                @if($isAdmin)
+                                    <button type="button" onclick='editMahasiswa(@json($editPayload))'
+                                            class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition" title="Edit Data">
+                                        <i class="fa-solid fa-pen text-[11px]"></i>
+                                    </button>
+
+                                    <form action="{{ route('mahasiswa.destroy', $mhs->NIM) }}" method="POST" class="inline"
+                                          onsubmit="return confirm('Apakah Anda yakin ingin menghapus data mahasiswa {{ addslashes($mhs->Nama_Mahasiswa) }}?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="Hapus Data">
+                                            <i class="fa-solid fa-trash-can text-[11px]"></i>
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="6" class="py-14 text-center text-slate-400">
+                            <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                                <i class="fa-solid fa-user-graduate"></i>
+                            </div>
+                            <h4 class="text-sm font-bold text-slate-700">Belum ada data mahasiswa</h4>
+                            <p class="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+                                Direktori mahasiswa saat ini masih kosong. Silakan tambahkan data mahasiswa baru.
+                            </p>
+                            @if($isAdmin)
+                            <div class="mt-4">
+                                <button type="button" onclick="openModal('modal-add-mhs')"
+                                        class="px-4 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white font-bold text-xs shadow-md transition">
+                                    <i class="fa-solid fa-user-plus mr-1"></i> Tambah Mahasiswa Sekarang
+                                </button>
+                            </div>
+                            @endif
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="p-4 border-t border-slate-100 bg-[#F8FAFC] text-xs text-slate-500 flex flex-wrap justify-between items-center gap-2">
+            <span>Total: <strong>{{ $daftarMahasiswa->total() }}</strong> data mahasiswa</span>
             <a href="{{ route('laporan-kelas.index', ['jenis' => 'mahasiswa', 'kelas' => $kelasId, 'jabatan' => $jabatanId]) }}"
-               class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
+               class="font-bold text-[#1D4ED8] hover:underline">
                 Export Laporan &rarr;
             </a>
         </div>
+    </div>
 
-        @if($daftarMahasiswa->isNotEmpty())
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                            <th class="py-3 px-4">Mahasiswa</th>
-                            <th class="py-3 px-4">NIM</th>
-                            <th class="py-3 px-4">Kelas</th>
-                            <th class="py-3 px-4">Jabatan</th>
-                            <th class="py-3 px-4">Kontak</th>
-                            <th class="py-3 px-4 text-right">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
-                        @foreach($daftarMahasiswa as $mhs)
-                            @php
-                                $inisial = collect(explode(' ', $mhs->Nama_Mahasiswa))->filter()->take(2)->map(fn($w) => strtoupper(substr($w, 0, 1)))->implode('');
-                            @endphp
-                            <tr class="hover:bg-slate-50/80 transition">
-                                <td class="py-3 px-4">
-                                    <div class="flex items-center gap-3">
-                                        @if($mhs->Foto)
-                                            <img src="{{ asset('storage/' . $mhs->Foto) }}" alt="{{ $mhs->Nama_Mahasiswa }}"
-                                                 class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
-                                        @else
-                                            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
-                                                {{ $inisial ?: 'M' }}
-                                            </div>
-                                        @endif
-                                        <a href="{{ route('mahasiswa.show', $mhs->NIM) }}" class="font-semibold text-slate-800 hover:text-indigo-600 transition">
-                                            {{ $mhs->Nama_Mahasiswa }}
-                                        </a>
-                                    </div>
-                                </td>
-                                <td class="py-3 px-4 font-mono text-xs text-slate-600">{{ $mhs->NIM }}</td>
-                                <td class="py-3 px-4 text-xs text-slate-600">{{ $mhs->kelas->Nama_Kelas ?? $mhs->ID_Kelas }}</td>
-                                <td class="py-3 px-4">
-                                    @if($mhs->pengurus?->jabatan)
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700">
-                                            {{ $mhs->pengurus->jabatan->Nama_Jabatan }}
-                                        </span>
-                                    @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">Anggota</span>
-                                    @endif
-                                </td>
-                                <td class="py-3 px-4 text-xs text-slate-500">
-                                    {{ $mhs->pengurus->No_WhatsApp ?? $mhs->pengurus->Email ?? 'â€”' }}
-                                </td>
-                                <td class="py-3 px-4 text-right">
-                                    <div class="inline-flex items-center gap-1.5">
-                                        <a href="{{ route('mahasiswa.show', $mhs->NIM) }}"
-                                           class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium transition">
-                                            Detail
-                                        </a>
-                                        @if($isAdmin)
-                                            <a href="{{ route('mahasiswa.edit', $mhs->NIM) }}"
-                                               class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
-                                                Edit
-                                            </a>
-                                            <form method="POST" action="{{ route('mahasiswa.destroy', $mhs->NIM) }}"
-                                                  onsubmit="return confirm('Hapus data mahasiswa {{ addslashes($mhs->Nama_Mahasiswa) }}?')">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit"
-                                                        class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition">
-                                                    Hapus
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+    {{-- 2. TAMPILAN MOBILE CARD --}}
+    <div class="md:hidden space-y-3">
+        @forelse($daftarMahasiswa as $mhs)
+        @php
+            $jabatanNama = $mhs->pengurus?->jabatan?->Nama_Jabatan ?? 'Anggota';
+            $emailMhs    = $mhs->pengurus?->Email ?? $mhs->Email ?? '';
+            $noHpMhs     = $mhs->pengurus?->No_WhatsApp ?? $mhs->No_HP ?? '';
+            $editPayload = [
+                'nim'           => $mhs->NIM,
+                'nama'          => $mhs->Nama_Mahasiswa,
+                'id_kelas'      => $mhs->ID_Kelas,
+                'id_jabatan'    => $mhs->pengurus?->ID_Jabatan ?? '',
+                'gender'        => $mhs->Gender ?? 'Laki-laki',
+                'tanggal_lahir' => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
+                'email'         => $emailMhs,
+                'no_hp'         => $noHpMhs,
+            ];
+        @endphp
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center space-x-3 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] font-black text-sm flex items-center justify-center flex-shrink-0">
+                        {{ strtoupper(substr($mhs->Nama_Mahasiswa, 0, 1)) }}
+                    </div>
+                    <div class="min-w-0">
+                        <h4 class="font-bold text-[#0F172A] text-sm truncate leading-snug">{{ $mhs->Nama_Mahasiswa }}</h4>
+                        <span class="text-xs text-slate-400 font-mono block">{{ $mhs->NIM }}</span>
+                    </div>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#DBEAFE] text-[#1E3A8A] flex-shrink-0">
+                    {{ $jabatanNama }}
+                </span>
             </div>
 
-            <div class="mt-5">
-                {{ $daftarMahasiswa->links() }}
+            <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span class="text-[11px] text-slate-400">{{ $mhs->Gender ?? 'Laki-laki' }}</span>
+                <div class="flex items-center space-x-1.5">
+                    <a href="{{ route('mahasiswa.show', $mhs->NIM) }}"
+                       class="px-3 py-1.5 rounded-xl bg-[#DBEAFE] text-[#1E3A8A] font-bold text-xs">Detail</a>
+                    @if($isAdmin)
+                        <button type="button" onclick='editMahasiswa(@json($editPayload))'
+                                class="p-2 rounded-xl bg-slate-100 text-slate-700 text-xs"><i class="fa-solid fa-pen"></i></button>
+                        <form action="{{ route('mahasiswa.destroy', $mhs->NIM) }}" method="POST" class="inline"
+                              onsubmit="return confirm('Hapus {{ addslashes($mhs->Nama_Mahasiswa) }}?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="p-2 rounded-xl bg-rose-50 text-rose-600 text-xs"><i class="fa-solid fa-trash-can"></i></button>
+                        </form>
+                    @endif
+                </div>
             </div>
-        @else
-            <div class="py-10 text-center">
-                <p class="text-sm font-semibold text-slate-700">Data Mahasiswa Tidak Ditemukan</p>
-                <p class="text-xs text-slate-500 mt-1">Coba ubah kata kunci pencarian atau tambahkan data mahasiswa baru.</p>
-            </div>
-        @endif
-    </section>
+        </div>
+        @empty
+        @endforelse
+    </div>
+
+    @if($daftarMahasiswa->hasPages())
+        <div>{{ $daftarMahasiswa->links() }}</div>
+    @endif
+
 </div>
+
+@if($isAdmin)
+{{-- MODAL TAMBAH MAHASISWA --}}
+<div id="modal-add-mhs" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 mb-4 sm:mb-5">
+            <h3 class="text-base sm:text-lg font-black text-[#0F172A]">Tambah Mahasiswa Baru</h3>
+            <button type="button" onclick="closeModal('modal-add-mhs')" class="p-1.5 text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+        </div>
+
+        <form action="{{ route('mahasiswa.store') }}" method="POST" enctype="multipart/form-data" class="space-y-3.5 sm:space-y-4">
+            @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">NIM</label>
+                    <input type="text" name="NIM" value="{{ old('NIM') }}" required placeholder="Contoh: 10112050"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8] font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                    <select name="Gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Mahasiswa</label>
+                <input type="text" name="Nama_Mahasiswa" value="{{ old('Nama_Mahasiswa') }}" required placeholder="Nama lengkap..."
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8] font-bold">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                    <select name="ID_Kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        @foreach($daftarKelas as $kls)
+                            <option value="{{ $kls->ID_Kelas }}">{{ $kls->Nama_Kelas }} ({{ $kls->Angkatan }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir (Opsional)</label>
+                    <input type="date" name="Tanggal_Lahir" value="{{ old('Tanggal_Lahir') }}"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan Awal</label>
+                    <select name="ID_Jabatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        <option value="">Anggota Biasa</option>
+                        @foreach($daftarJabatan as $jab)
+                            <option value="{{ $jab->ID_Jabatan }}">{{ $jab->Nama_Jabatan }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">No HP / WhatsApp</label>
+                    <input type="text" name="No_WhatsApp" value="{{ old('No_WhatsApp') }}" placeholder="0812xxxx"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Mahasiswa</label>
+                <input type="email" name="Email" value="{{ old('Email') }}" placeholder="nama@mhs.polsub.ac.id"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-add-mhs')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-md">Simpan Mahasiswa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- MODAL EDIT MAHASISWA --}}
+<div id="modal-edit-mhs" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-2xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3.5 border-b border-slate-100 mb-4 sm:mb-5">
+            <h3 class="text-base sm:text-lg font-black text-[#0F172A]">Edit Data Mahasiswa</h3>
+            <button type="button" onclick="closeModal('modal-edit-mhs')" class="p-1.5 text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+        </div>
+
+        <form id="form-edit-mhs" action="" method="POST" enctype="multipart/form-data" class="space-y-3.5 sm:space-y-4">
+            @csrf
+            @method('PUT')
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">NIM</label>
+                    <input type="text" id="edit-nim" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin</label>
+                    <select id="edit-gender" name="Gender" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Mahasiswa</label>
+                <input type="text" id="edit-nama" name="Nama_Mahasiswa" required
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8] font-bold">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+                    <select id="edit-kelas" name="ID_Kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        @foreach($daftarKelas as $kls)
+                            <option value="{{ $kls->ID_Kelas }}">{{ $kls->Nama_Kelas }} ({{ $kls->Angkatan }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir</label>
+                    <input type="date" id="edit-tgllahir" name="Tanggal_Lahir"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan</label>
+                    <select id="edit-jabatan" name="ID_Jabatan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                        <option value="">Anggota Biasa</option>
+                        @foreach($daftarJabatan as $jab)
+                            <option value="{{ $jab->ID_Jabatan }}">{{ $jab->Nama_Jabatan }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">No HP / WhatsApp</label>
+                    <input type="text" id="edit-nohp" name="No_WhatsApp"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Email Mahasiswa</label>
+                <input type="email" id="edit-email" name="Email"
+                       class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-[#1D4ED8]">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
+                <button type="button" onclick="closeModal('modal-edit-mhs')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Batal</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-md">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+@endif
+
+<script>
+    function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+        }
+    }
+    function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            el.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+    }
+    function editMahasiswa(data) {
+        document.getElementById('form-edit-mhs').action = "{{ url('/mahasiswa') }}/" + encodeURIComponent(data.nim);
+        document.getElementById('edit-nim').value = data.nim || '';
+        document.getElementById('edit-nama').value = data.nama || '';
+        document.getElementById('edit-kelas').value = data.id_kelas || '';
+        document.getElementById('edit-tgllahir').value = data.tanggal_lahir || '';
+        document.getElementById('edit-jabatan').value = data.id_jabatan || '';
+        document.getElementById('edit-nohp').value = data.no_hp || '';
+        document.getElementById('edit-email').value = data.email || '';
+        document.getElementById('edit-gender').value = data.gender || 'Laki-laki';
+        openModal('modal-edit-mhs');
+    }
+</script>
 @endsection

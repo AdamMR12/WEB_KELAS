@@ -11,9 +11,11 @@ use Illuminate\Support\Facades\Storage;
 
 class MahasiswaController extends Controller
 {
+    private const SINGLE_ROLES = ['ketua', 'ketua kelas', 'wakil ketua', 'wakil ketua kelas', 'sekretaris', 'bendahara'];
+
     public function index(Request $request)
     {
-        $search    = trim((string) $request->query('q', ''));
+        $search    = trim((string) ($request->query('q', $request->query('search', ''))));
         $kelasId   = $request->query('kelas');
         $jabatanId = $request->query('jabatan');
 
@@ -21,7 +23,9 @@ class MahasiswaController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('NIM', 'like', "%{$search}%")
-                      ->orWhere('Nama_Mahasiswa', 'like', "%{$search}%");
+                      ->orWhere('Nama_Mahasiswa', 'like', "%{$search}%")
+                      ->orWhere('Email', 'like', "%{$search}%")
+                      ->orWhereHas('pengurus.jabatan', fn ($sub) => $sub->where('Nama_Jabatan', 'like', "%{$search}%"));
                 });
             })
             ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))
@@ -33,16 +37,31 @@ class MahasiswaController extends Controller
                 }
             })
             ->orderBy('Nama_Mahasiswa')
-            ->paginate(12)
+            ->paginate(15)
             ->withQueryString();
+
+        $allForStats = Mahasiswa::with('pengurus')
+            ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))
+            ->get();
+
+        $stats = [
+            'total'     => $allForStats->count(),
+            'pengurus'  => $allForStats->filter(fn ($m) => $m->pengurus !== null)->count(),
+            'laki_laki' => $allForStats->filter(fn ($m) => ($m->Gender ?? 'Laki-laki') === 'Laki-laki')->count(),
+            'perempuan' => $allForStats->filter(fn ($m) => ($m->Gender ?? '') === 'Perempuan')->count(),
+        ];
+
+        $notFound = ($search !== '' || $kelasId || $jabatanId) && $daftarMahasiswa->isEmpty();
 
         return view('mahasiswa.index', [
             'daftarMahasiswa' => $daftarMahasiswa,
             'daftarKelas'     => Kelas::orderBy('Nama_Kelas')->get(),
             'daftarJabatan'   => Jabatan::orderBy('ID_Jabatan')->get(),
+            'stats'           => $stats,
             'search'          => $search,
             'kelasId'         => $kelasId,
             'jabatanId'       => $jabatanId,
+            'notFound'        => $notFound,
             'isAdmin'         => auth()->user()?->isAdmin() ?? false,
         ]);
     }
@@ -60,16 +79,24 @@ class MahasiswaController extends Controller
         $validated = $request->validate([
             'NIM'            => ['required', 'string', 'max:15', 'unique:mahasiswa,NIM'],
             'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
+            'Gender'         => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
+            'Tanggal_Lahir'  => ['nullable', 'date'],
             'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
             'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:15'],
+            'No_WhatsApp'    => ['nullable', 'string', 'max:20'],
             'Email'          => ['nullable', 'email', 'max:100'],
         ], [
-            'NIM.unique'        => 'NIM mahasiswa sudah terdaftar.',
-            'ID_Kelas.required' => 'Kelas wajib dipilih.',
-            'Foto.image'        => 'File foto harus berupa gambar (JPG, PNG, WebP).',
+            'NIM.required'            => 'NIM wajib diisi.',
+            'NIM.unique'              => 'NIM mahasiswa sudah terdaftar.',
+            'Nama_Mahasiswa.required' => 'Nama mahasiswa wajib diisi.',
+            'ID_Kelas.required'       => 'Kelas wajib dipilih.',
+            'Foto.image'              => 'File foto harus berupa gambar (JPG, PNG, WebP).',
         ]);
+
+        if ($conflictMsg = $this->checkRoleConflict($validated['ID_Jabatan'] ?? null, $validated['ID_Kelas'], $validated['NIM'])) {
+            return back()->withInput()->with('error', $conflictMsg);
+        }
 
         $fotoPath = null;
         if ($request->hasFile('Foto')) {
@@ -77,13 +104,17 @@ class MahasiswaController extends Controller
         }
 
         $mahasiswa = Mahasiswa::create([
-            'NIM'            => $validated['NIM'],
-            'Nama_Mahasiswa' => $validated['Nama_Mahasiswa'],
+            'NIM'            => trim($validated['NIM']),
+            'Nama_Mahasiswa' => trim($validated['Nama_Mahasiswa']),
+            'Gender'         => $validated['Gender'] ?? 'Laki-laki',
+            'Email'          => $validated['Email'] ?? null,
+            'No_HP'          => $validated['No_WhatsApp'] ?? null,
+            'Tanggal_Lahir'  => $validated['Tanggal_Lahir'] ?? null,
             'ID_Kelas'       => $validated['ID_Kelas'],
             'Foto'           => $fotoPath,
         ]);
 
-        if (!empty($validated['ID_Jabatan'])) {
+        if (! empty($validated['ID_Jabatan'])) {
             Pengurus::updateOrCreate(
                 ['NIM' => $mahasiswa->NIM],
                 [
@@ -96,7 +127,7 @@ class MahasiswaController extends Controller
 
         return redirect()
             ->route('mahasiswa.index')
-            ->with('success', 'Data mahasiswa berhasil ditambahkan.');
+            ->with('success', 'Data berhasil disimpan!');
     }
 
     public function show(Mahasiswa $mahasiswa)
@@ -124,12 +155,21 @@ class MahasiswaController extends Controller
     {
         $validated = $request->validate([
             'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
+            'Gender'         => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
+            'Tanggal_Lahir'  => ['nullable', 'date'],
             'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
             'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:15'],
+            'No_WhatsApp'    => ['nullable', 'string', 'max:20'],
             'Email'          => ['nullable', 'email', 'max:100'],
+        ], [
+            'Nama_Mahasiswa.required' => 'Nama mahasiswa wajib diisi.',
+            'ID_Kelas.required'       => 'Kelas wajib dipilih.',
         ]);
+
+        if ($conflictMsg = $this->checkRoleConflict($validated['ID_Jabatan'] ?? null, $validated['ID_Kelas'], $mahasiswa->NIM)) {
+            return back()->withInput()->with('error', $conflictMsg);
+        }
 
         $fotoPath = $mahasiswa->Foto;
         if ($request->hasFile('Foto')) {
@@ -140,12 +180,16 @@ class MahasiswaController extends Controller
         }
 
         $mahasiswa->update([
-            'Nama_Mahasiswa' => $validated['Nama_Mahasiswa'],
+            'Nama_Mahasiswa' => trim($validated['Nama_Mahasiswa']),
+            'Gender'         => $validated['Gender'] ?? ($mahasiswa->Gender ?? 'Laki-laki'),
+            'Email'          => $validated['Email'] ?? null,
+            'No_HP'          => $validated['No_WhatsApp'] ?? null,
+            'Tanggal_Lahir'  => $validated['Tanggal_Lahir'] ?? $mahasiswa->Tanggal_Lahir,
             'ID_Kelas'       => $validated['ID_Kelas'],
             'Foto'           => $fotoPath,
         ]);
 
-        if (!empty($validated['ID_Jabatan'])) {
+        if (! empty($validated['ID_Jabatan'])) {
             Pengurus::updateOrCreate(
                 ['NIM' => $mahasiswa->NIM],
                 [
@@ -160,7 +204,7 @@ class MahasiswaController extends Controller
 
         return redirect()
             ->route('mahasiswa.index')
-            ->with('success', 'Data mahasiswa berhasil diperbarui.');
+            ->with('success', 'Data berhasil disimpan!');
     }
 
     public function destroy(Mahasiswa $mahasiswa)
@@ -173,6 +217,36 @@ class MahasiswaController extends Controller
 
         return redirect()
             ->route('mahasiswa.index')
-            ->with('success', 'Data mahasiswa berhasil dihapus.');
+            ->with('success', 'Data mahasiswa berhasil dihapus!');
+    }
+
+    private function checkRoleConflict($jabatanId, string $kelasId, string $currentNim): ?string
+    {
+        if (empty($jabatanId)) {
+            return null;
+        }
+
+        $jabatan = Jabatan::find($jabatanId);
+        if (! $jabatan) {
+            return null;
+        }
+
+        $namaJabatanLower = strtolower(trim($jabatan->Nama_Jabatan));
+        if (! in_array($namaJabatanLower, self::SINGLE_ROLES, true)) {
+            return null;
+        }
+
+        $existing = Pengurus::with('mahasiswa')
+            ->where('ID_Jabatan', $jabatan->ID_Jabatan)
+            ->where('NIM', '!=', $currentNim)
+            ->whereHas('mahasiswa', fn ($q) => $q->where('ID_Kelas', $kelasId))
+            ->first();
+
+        if ($existing) {
+            $holder = $existing->mahasiswa?->Nama_Mahasiswa ?? $existing->NIM;
+            return "Pilih Jabatan Lain! Jabatan '{$jabatan->Nama_Jabatan}' sudah dipegang oleh {$holder}.";
+        }
+
+        return null;
     }
 }
