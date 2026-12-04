@@ -177,16 +177,10 @@
                         </div>
                     </div>
 
-                    <!-- Bottom Meta Row -->
-                    <div class="pt-3 border-t theme-border flex items-center justify-between text-[11px]">
+                    <div class="pt-3 border-t theme-border text-[11px]">
                         <span class="font-semibold text-[#0369A1]">
                             Koordinator: {{ $agenda->koordinator ?: '-' }}
                         </span>
-                        @if($agenda->meta_label && $agenda->meta_value)
-                            <span class="text-[#475569]">
-                                {{ $agenda->meta_label }}: {{ $agenda->meta_value }}
-                            </span>
-                        @endif
                     </div>
                 </div>
             @endif

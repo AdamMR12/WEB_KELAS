@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Jadwal\JadwalAgenda;
 use App\Models\Mahasiswa;
 use App\Models\SpotifyPlaylist;
 use App\Models\User;
@@ -20,6 +21,7 @@ class DashboardController extends Controller
         return view('dashboard.admin', array_merge(
             compact('user'),
             $this->birthdayNotifications(),
+            $this->academicAgenda(),
             $this->spotifyShowcase($user)
         ));
     }
@@ -31,8 +33,32 @@ class DashboardController extends Controller
         return view('dashboard.user', array_merge(
             compact('user'),
             $this->birthdayNotifications(),
+            $this->academicAgenda(),
             $this->spotifyShowcase($user)
         ));
+    }
+
+    /** @return array{academicAgendas: Collection<int, JadwalAgenda>} */
+    private function academicAgenda(): array
+    {
+        if (! Schema::hasTable('jadwal_agenda') || ! Schema::hasTable('agenda_akademik')) {
+            return ['academicAgendas' => collect()];
+        }
+
+        $today = Carbon::today()->toDateString();
+
+        return [
+            'academicAgendas' => JadwalAgenda::query()
+                ->whereHas('agendaAkademik', fn ($query) => $query
+                    ->where('nama_agenda', 'not like', '%Penerimaan Mahasiswa Baru%'))
+                ->where(fn ($query) => $query
+                    ->whereDate('tanggal', '>=', $today)
+                    ->orWhereDate('tanggal_selesai', '>=', $today))
+                ->with('agendaAkademik')
+                ->orderBy('tanggal')
+                ->orderBy('jam_mulai')
+                ->get(),
+        ];
     }
 
     /**
@@ -116,9 +142,9 @@ class DashboardController extends Controller
 
         if (! Schema::hasTable('spotify_playlists')) {
             return [
-                'featuredPlaylist'  => null,
-                'myPlaylist'        => null,
-                'otherPlaylists'    => collect(),
+                'featuredPlaylist' => null,
+                'myPlaylist' => null,
+                'otherPlaylists' => collect(),
                 'currentWeekNumber' => $now->isoWeek(),
             ];
         }
@@ -141,9 +167,9 @@ class DashboardController extends Controller
             ->values();
 
         return [
-            'featuredPlaylist'  => $featuredPlaylist,
-            'myPlaylist'        => $myPlaylist,
-            'otherPlaylists'    => $otherPlaylists,
+            'featuredPlaylist' => $featuredPlaylist,
+            'myPlaylist' => $myPlaylist,
+            'otherPlaylists' => $otherPlaylists,
             'currentWeekNumber' => $now->isoWeek(),
         ];
     }

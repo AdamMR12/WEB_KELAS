@@ -100,7 +100,7 @@
 
                                 <div>
                                     <div class="flex items-center justify-between mb-2">
-                                        <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Agenda Non-Akademik Terdekat</span>
+                                        <span class="font-bold uppercase tracking-wider text-[10px] text-slate-400">Agenda Terdekat</span>
                                         <span class="text-[10px] text-slate-500 font-medium">{{ $upcomingAgendas->count() ?? 0 }} Kegiatan</span>
                                     </div>
 

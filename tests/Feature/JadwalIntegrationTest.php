@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Jadwal\AgendaAkademik;
 use App\Models\Jadwal\AgendaCategory;
 use App\Models\Jadwal\AgendaNonAkademik;
 use App\Models\Jadwal\AgendaStatus;
@@ -12,11 +13,35 @@ use App\Models\Jadwal\MataKuliah;
 use App\Models\Jadwal\Ruangan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class JadwalIntegrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_renamed_migrations_leave_existing_schema_intact(): void
+    {
+        $renamedMigrations = [
+            '2026_11_25_000001_create_jadwal_master_tables' => '2026_11_25_000001_create_jadwal_agenda_master_tables.php',
+            '2026_11_25_000002_create_jadwal_transaksi_tables' => '2026_11_25_000002_create_jadwal_mk_agenda_tables.php',
+            '2026_11_27_000001_make_dosen_nip_nullable' => '2026_11_27_000001_update_dosen_nip.php',
+            '2026_12_02_000001_add_jenis_to_agenda_non_akademik_table' => '2026_12_02_000001_add_jenis_agenda_non_akademik.php',
+        ];
+
+        foreach ($renamedMigrations as $oldName => $newFile) {
+            DB::table('migrations')->insert(['migration' => $oldName, 'batch' => 1]);
+            $migration = require database_path('migrations/'.$newFile);
+            $migration->up();
+            $migration->down();
+        }
+
+        $this->assertTrue(Schema::hasTable('mata_kuliah'));
+        $this->assertTrue(Schema::hasTable('jadwal_agenda'));
+        $this->assertTrue(Schema::hasColumn('agenda_non_akademik', 'id_non_akademik'));
+        $this->assertTrue(Schema::hasColumn('dosen', 'nip'));
+    }
 
     public function test_mahasiswa_can_view_jadwal_and_agenda_but_cannot_mutate(): void
     {
@@ -46,10 +71,10 @@ class JadwalIntegrationTest extends TestCase
             'kategori' => AgendaCategory::firstOrFail()->kode,
             'status' => AgendaStatus::firstOrFail()->nama,
             'koordinator' => 'Ketua Kelas',
+            'tempat' => 'Lab Komputer 3',
         ]);
         JadwalAgenda::create([
-            'id_agenda' => $agendaMaster->id_agenda,
-            'id_ruangan' => $ruang->id_ruangan,
+            'id_non_akademik' => $agendaMaster->id_non_akademik,
             'tanggal' => '2026-11-25',
             'tanggal_display' => 'Rabu, 25 Nov 2026',
             'jam_mulai' => '15:00:00',
@@ -237,6 +262,16 @@ class JadwalIntegrationTest extends TestCase
             ])
             ->assertRedirect(route('agenda.index', ['jenis' => 'NON_AKADEMIK']));
 
+        $akademik = AgendaAkademik::where('nama_agenda', 'UAS Semester Ganjil')->firstOrFail();
+        $this->assertSame('Kalender Akademik Kampus', $akademik->sumber);
+        $this->assertDatabaseHas('jadwal_agenda', [
+            'id_akademik' => $akademik->id_akademik,
+            'id_non_akademik' => null,
+        ]);
+        $this->assertNotNull($akademik->id_ruangan);
+        $this->assertDatabaseMissing('agenda_non_akademik', ['nama_agenda' => 'UAS Semester Ganjil']);
+        $this->assertDatabaseHas('agenda_non_akademik', ['nama_agenda' => 'Rapat Himpunan', 'tempat' => 'Ruang Sidang']);
+
         $this->actingAs($admin)
             ->get('/agenda')
             ->assertOk()
@@ -255,5 +290,97 @@ class JadwalIntegrationTest extends TestCase
             ->get('/agenda?jenis=NON_AKADEMIK')
             ->assertOk()
             ->assertViewHas('agendas', fn ($agendas) => $agendas->pluck('judul')->all() === ['Rapat Himpunan']);
+
+        $jadwalAkademik = JadwalAgenda::where('id_akademik', $akademik->id_akademik)->firstOrFail();
+        $this->actingAs($admin)
+            ->delete(route('agenda.destroy', $jadwalAkademik))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('agenda_akademik', ['id_akademik' => $akademik->id_akademik]);
+        $this->assertDatabaseHas('agenda_non_akademik', ['nama_agenda' => 'Rapat Himpunan']);
+    }
+
+    public function test_migration_moves_existing_akademik_agenda_without_losing_its_schedule(): void
+    {
+        $erdMigration = require database_path('migrations/2026_12_04_000002_update_agenda_tables.php');
+        $erdMigration->down();
+
+        $migration = require database_path('migrations/2026_12_04_000001_create_agenda_akademik_table.php');
+        $migration->down();
+
+        $oldId = DB::table('agenda_non_akademik')->insertGetId([
+            'nama_agenda' => 'KRS Semester Ganjil',
+            'kategori' => 'AKADEMIK',
+            'jenis' => 'AKADEMIK',
+            'status' => 'Wajib',
+            'koordinator' => 'Kalender Akademik Kampus',
+        ]);
+        $scheduleId = DB::table('jadwal_agenda')->insertGetId([
+            'id_agenda' => $oldId,
+            'tanggal' => '2026-12-14',
+            'jam_mulai' => '08:00:00',
+        ]);
+
+        $migration->up();
+
+        $newAgendaId = DB::table('agenda_akademik')->where('nama_agenda', 'KRS Semester Ganjil')->value('id_agenda_akademik');
+        $this->assertDatabaseHas('jadwal_agenda', [
+            'id_jadwal' => $scheduleId,
+            'id_agenda' => null,
+            'id_agenda_akademik' => $newAgendaId,
+        ]);
+        $this->assertDatabaseMissing('agenda_non_akademik', ['id_agenda' => $oldId]);
+
+        $migration->down();
+
+        $this->assertDatabaseHas('agenda_non_akademik', [
+            'nama_agenda' => 'KRS Semester Ganjil',
+            'jenis' => 'AKADEMIK',
+        ]);
+        $this->assertDatabaseHas('jadwal_agenda', ['id_jadwal' => $scheduleId]);
+
+        $migration->up();
+        $erdMigration->up();
+        $this->assertSame('KRS Semester Ganjil', JadwalAgenda::findOrFail($scheduleId)->judul);
+    }
+
+    public function test_erd_migration_preserves_different_locations_for_shared_agendas(): void
+    {
+        $migration = require database_path('migrations/2026_12_04_000002_update_agenda_tables.php');
+        $migration->down();
+
+        $roomA = Ruangan::create(['nama_ruangan' => 'Ruang A']);
+        $roomB = Ruangan::create(['nama_ruangan' => 'Ruang B']);
+        $academicId = DB::table('agenda_akademik')->insertGetId(['nama_agenda' => 'Ujian Bersama']);
+        $nonAcademicId = DB::table('agenda_non_akademik')->insertGetId(['nama_agenda' => 'Kegiatan Kelas']);
+
+        foreach ([$roomA, $roomB] as $index => $room) {
+            DB::table('jadwal_agenda')->insert([
+                'id_agenda_akademik' => $academicId,
+                'id_ruangan' => $room->id_ruangan,
+                'tanggal' => '2026-12-14',
+                'jam_mulai' => '08:00:00',
+            ]);
+            DB::table('jadwal_agenda')->insert([
+                'id_agenda' => $nonAcademicId,
+                'id_ruangan' => $room->id_ruangan,
+                'tanggal' => '2026-12-'.(15 + $index),
+                'jam_mulai' => '09:00:00',
+            ]);
+        }
+
+        $migration->up();
+
+        $this->assertSame(2, AgendaAkademik::where('nama_agenda', 'Ujian Bersama')->count());
+        $this->assertSame(2, AgendaNonAkademik::where('nama_agenda', 'Kegiatan Kelas')->count());
+        $this->assertSame(['Ruang A', 'Ruang B'], JadwalAgenda::whereNotNull('id_akademik')->orderBy('id_jadwal')->get()->pluck('lokasi')->all());
+        $this->assertSame(['Ruang A', 'Ruang B'], JadwalAgenda::whereNotNull('id_non_akademik')->orderBy('id_jadwal')->get()->pluck('lokasi')->all());
+
+        $migration->down();
+
+        $this->assertSame([$roomA->id_ruangan, $roomB->id_ruangan], DB::table('jadwal_agenda')->whereNotNull('id_agenda_akademik')->orderBy('id_jadwal')->pluck('id_ruangan')->all());
+        $this->assertSame([$roomA->id_ruangan, $roomB->id_ruangan], DB::table('jadwal_agenda')->whereNotNull('id_agenda')->orderBy('id_jadwal')->pluck('id_ruangan')->all());
+
+        $migration->up();
     }
 }

@@ -37,6 +37,8 @@
     </div>
 </div>
 
+@include('dashboard._academic_agenda')
+
 @include('dashboard._birthdays')
 
 @include('dashboard._spotify')

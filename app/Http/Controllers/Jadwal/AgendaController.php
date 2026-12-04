@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Jadwal;
 
 use App\Http\Controllers\Controller;
+use App\Models\Jadwal\AgendaAkademik;
 use App\Models\Jadwal\AgendaCategory;
 use App\Models\Jadwal\AgendaNonAkademik;
 use App\Models\Jadwal\AgendaStatus;
@@ -23,10 +24,12 @@ class AgendaController extends Controller
 
         $categories = AgendaCategory::all();
 
-        $query = JadwalAgenda::with(['agendaNonAkademik', 'ruanganLokasi']);
+        $query = JadwalAgenda::with(['agendaAkademik.ruanganLokasi', 'agendaNonAkademik']);
 
-        if ($jenis !== 'SEMUA') {
-            $query->whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', $jenis));
+        if ($jenis === 'AKADEMIK') {
+            $query->whereHas('agendaAkademik');
+        } elseif ($jenis === 'NON_AKADEMIK') {
+            $query->whereHas('agendaNonAkademik');
         } elseif ($kategori !== 'SEMUA') {
             $query->whereHas('agendaNonAkademik', fn ($q) => $q->where('kategori', $kategori));
         }
@@ -34,10 +37,10 @@ class AgendaController extends Controller
         $agendas = $query->orderBy('tanggal')->orderBy('jam_mulai')->get();
 
         $totalCount = JadwalAgenda::count();
-        $akademikCount = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', 'AKADEMIK'))->count();
-        $nonAkademikCount = JadwalAgenda::whereHas('agendaNonAkademik', fn ($q) => $q->where('jenis', 'NON_AKADEMIK'))->count();
+        $akademikCount = JadwalAgenda::whereHas('agendaAkademik')->count();
+        $nonAkademikCount = JadwalAgenda::whereHas('agendaNonAkademik')->count();
 
-        $categoryCounts = JadwalAgenda::join('agenda_non_akademik', 'jadwal_agenda.id_agenda', '=', 'agenda_non_akademik.id_agenda')
+        $categoryCounts = JadwalAgenda::join('agenda_non_akademik', 'jadwal_agenda.id_non_akademik', '=', 'agenda_non_akademik.id_non_akademik')
             ->selectRaw('agenda_non_akademik.kategori, count(*) as count')
             ->groupBy('agenda_non_akademik.kategori')
             ->pluck('count', 'kategori');
@@ -111,8 +114,6 @@ class AgendaController extends Controller
             'lokasi' => $isAkademik ? 'nullable|string|max:100' : 'required|string|max:100',
             'koordinator' => 'nullable|string|max:150',
             'sumber' => 'nullable|string|max:150',
-            'meta_label' => 'nullable|string|max:100',
-            'meta_value' => 'nullable|string|max:150',
             'deskripsi' => 'nullable|string',
         ]);
 
@@ -145,26 +146,32 @@ class AgendaController extends Controller
             $lokasiClean = 'Kampus / Portal Akademik';
         }
         $isOnline = in_array(strtolower($lokasiClean), ['daring', 'online', 'daring / online', '-'], true);
-        $ruangan = $isOnline ? null : Ruangan::firstOrCreate(['nama_ruangan' => $lokasiClean]);
+        $ruangan = $isAkademik && ! $isOnline ? Ruangan::firstOrCreate(['nama_ruangan' => $lokasiClean]) : null;
 
         $koordinatorValue = $isAkademik
             ? (trim($validated['sumber'] ?? '') ?: 'Kalender Akademik Kampus')
             : ($validated['koordinator'] ?? null);
 
-        $agendaMaster = AgendaNonAkademik::create([
+        $agendaData = [
             'nama_agenda' => trim($validated['judul']),
             'deskripsi' => $validated['deskripsi'] ?? null,
-            'kategori' => $isAkademik ? 'AKADEMIK' : $validated['kategori'],
-            'jenis' => $jenis,
             'status' => $validated['status'],
-            'koordinator' => $koordinatorValue,
-            'meta_label' => $validated['meta_label'] ?? null,
-            'meta_value' => $validated['meta_value'] ?? null,
-        ]);
+        ];
+
+        $agendaMaster = $isAkademik
+            ? AgendaAkademik::create($agendaData + [
+                'sumber' => $koordinatorValue,
+                'id_ruangan' => $ruangan?->id_ruangan,
+            ])
+            : AgendaNonAkademik::create($agendaData + [
+                'kategori' => $validated['kategori'],
+                'koordinator' => $koordinatorValue,
+                'tempat' => $lokasiClean,
+            ]);
 
         JadwalAgenda::create([
-            'id_agenda' => $agendaMaster->id_agenda,
-            'id_ruangan' => $ruangan?->id_ruangan,
+            'id_non_akademik' => $isAkademik ? null : $agendaMaster->id_non_akademik,
+            'id_akademik' => $isAkademik ? $agendaMaster->id_akademik : null,
             'tanggal' => $validated['tanggal_mulai'],
             'tanggal_selesai' => $validated['tanggal_selesai'] ?? null,
             'tanggal_display' => $validated['tanggal_display'],
@@ -179,7 +186,7 @@ class AgendaController extends Controller
 
     public function destroy(JadwalAgenda $jadwalAgenda)
     {
-        $agendaMaster = $jadwalAgenda->agendaNonAkademik;
+        $agendaMaster = $jadwalAgenda->agendaAkademik ?? $jadwalAgenda->agendaNonAkademik;
         $jadwalAgenda->delete();
 
         if ($agendaMaster && $agendaMaster->jadwalAgenda()->count() === 0) {
