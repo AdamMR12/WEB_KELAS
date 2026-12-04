@@ -95,7 +95,7 @@ Route::post('/logout', [LogoutController::class, 'logout'])
 
 // Dashboard, Jadwal/Agenda Admin & CRUD Struktur Kelas (level:1)
 Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('dashboard.admin');
+    Route::get('/dashboard/admin', [DashboardController::class, 'admin'])->name('dashboard.admin');
 
     Route::get('/jadwal/create', [ScheduleController::class, 'create'])->name('jadwal.create');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('jadwal.store');
