@@ -79,11 +79,11 @@
                     <div class="flex flex-col sm:flex-row gap-4">
                         @if ($l->media)
                             @if ($l->media->isVideo())
-                                <video src="{{ Storage::disk('public')->url($l->media->file_path) }}"
+                                <video src="{{ asset('storage/' . $l->media->file_path) }}"
                                        controls playsinline preload="metadata"
                                        class="h-24 w-24 shrink-0 rounded-2xl object-cover border border-gray-100 bg-black"></video>
                             @else
-                                <img src="{{ Storage::disk('public')->url($l->media->file_path) }}"
+                                <img src="{{ asset('storage/' . $l->media->file_path) }}"
                                      alt="Media dilaporkan"
                                      class="h-24 w-24 shrink-0 rounded-2xl object-cover border border-gray-100">
                             @endif

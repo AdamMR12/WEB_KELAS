@@ -90,14 +90,14 @@
                     <figure class="mb-4 break-inside-avoid rounded-none border border-gray-200 bg-white p-2.5 shadow-sm group hover:shadow-md transition">
                         <div class="overflow-hidden rounded-none bg-gray-100 ring-1 ring-gray-900/5">
                             @if ($item->isVideo())
-                                <video src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                <video src="{{ asset('storage/' . $item->file_path) }}"
                                        controls playsinline preload="metadata"
                                        class="w-full max-h-96 bg-black object-contain"></video>
                             @else
                                 <button type="button"
-                                        onclick="openLightbox('{{ Storage::disk('public')->url($item->file_path) }}', '{{ addslashes($item->caption ?? $album->nama_album) }}')"
+                                        onclick="openLightbox('{{ asset('storage/' . $item->file_path) }}', '{{ addslashes($item->caption ?? $album->nama_album) }}')"
                                         class="block w-full text-left cursor-pointer">
-                                    <img src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                    <img src="{{ asset('storage/' . $item->file_path) }}"
                                          alt="{{ $item->caption ?? $album->nama_album }}"
                                          loading="lazy"
                                          class="w-full object-cover group-hover:brightness-95 transition duration-200">

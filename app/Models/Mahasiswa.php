@@ -58,6 +58,6 @@ class Mahasiswa extends Model
             return $this->Foto;
         }
 
-        return Storage::disk('public')->url($this->Foto);
+        return asset('storage/' . ltrim($this->Foto, '/'));
     }
 }

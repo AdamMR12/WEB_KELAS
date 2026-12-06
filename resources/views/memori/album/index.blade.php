@@ -86,12 +86,12 @@
                            class="group rounded-none border border-gray-200 bg-white p-2.5 shadow-sm hover:shadow-md transition">
                             <div class="relative aspect-video rounded-none bg-gray-100 overflow-hidden ring-1 ring-gray-900/5">
                                 @if ($item->isVideo())
-                                    <video src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                    <video src="{{ asset('storage/' . $item->file_path) }}"
                                            muted playsinline preload="metadata"
                                            class="h-full w-full object-cover bg-black"></video>
                                     <span class="absolute top-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-semibold text-white">Video</span>
                                 @else
-                                    <img src="{{ Storage::disk('public')->url($item->file_path) }}"
+                                    <img src="{{ asset('storage/' . $item->file_path) }}"
                                          alt="{{ $item->caption ?? $selectedAlbum->nama_album }}"
                                          loading="lazy"
                                          class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
@@ -120,12 +120,12 @@
                         <div class="relative aspect-video rounded-none bg-gray-100 overflow-hidden ring-1 ring-gray-900/5">
                             @if ($album->cover)
                                 @if ($album->cover->isVideo())
-                                    <video src="{{ Storage::disk('public')->url($album->cover->file_path) }}"
+                                    <video src="{{ asset('storage/' . $album->cover->file_path) }}"
                                            muted playsinline preload="metadata"
                                            class="h-full w-full object-cover bg-black"></video>
                                     <span class="absolute top-2.5 right-2.5 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-semibold text-white">Video</span>
                                 @else
-                                    <img src="{{ Storage::disk('public')->url($album->cover->file_path) }}"
+                                    <img src="{{ asset('storage/' . $album->cover->file_path) }}"
                                          alt="{{ $album->nama_album }}"
                                          loading="lazy"
                                          class="h-full w-full object-cover group-hover:scale-105 transition duration-300">
