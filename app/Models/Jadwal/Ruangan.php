@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Ruangan extends Model
 {
     protected $table = 'ruangan';
+
     protected $primaryKey = 'id_ruangan';
 
     protected $fillable = [
@@ -19,8 +20,8 @@ class Ruangan extends Model
         return $this->hasMany(JadwalMk::class, 'id_ruangan', 'id_ruangan');
     }
 
-    public function jadwalAgenda(): HasMany
+    public function agendaAkademik(): HasMany
     {
-        return $this->hasMany(JadwalAgenda::class, 'id_ruangan', 'id_ruangan');
+        return $this->hasMany(AgendaAkademik::class, 'id_ruangan', 'id_ruangan');
     }
 }

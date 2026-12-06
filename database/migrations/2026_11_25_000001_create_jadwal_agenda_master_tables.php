@@ -2,12 +2,17 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('mata_kuliah')) {
+            return;
+        }
+
         Schema::create('mata_kuliah', function (Blueprint $table) {
             $table->id('id_mk');
             $table->string('kode_mk', 20);
@@ -58,6 +63,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::table('migrations')->where('migration', '2026_11_25_000001_create_jadwal_master_tables')->exists()) {
+            return;
+        }
+
         Schema::dropIfExists('agenda_statuses');
         Schema::dropIfExists('agenda_categories');
         Schema::dropIfExists('agenda_non_akademik');

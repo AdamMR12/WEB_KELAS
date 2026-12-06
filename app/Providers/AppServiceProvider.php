@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (Schema::hasTable('jadwal_agenda')) {
-                $upcomingAgendas = JadwalAgenda::with(['agendaNonAkademik', 'ruanganLokasi'])
+                $upcomingAgendas = JadwalAgenda::with(['agendaAkademik.ruanganLokasi', 'agendaNonAkademik'])
                     ->whereDate('tanggal', '>=', $today)
                     ->orderBy('tanggal')
                     ->orderBy('jam_mulai')

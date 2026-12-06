@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\AutoLoginKas;
+use App\Http\Middleware\CheckLevel;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\KasAuth;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,11 +23,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'level'    => \App\Http\Middleware\CheckLevel::class,
-            'role'     => \App\Http\Middleware\EnsureUserHasRole::class,
-            'kas'      => \App\Http\Middleware\KasAuth::class,
-            'auto.kas' => \App\Http\Middleware\AutoLoginKas::class,
+            'level' => CheckLevel::class,
+            'role' => EnsureUserHasRole::class,
+            'kas' => KasAuth::class,
+            'auto.kas' => AutoLoginKas::class,
         ]);
+
+        $middleware->redirectUsersTo(fn () => route(auth()->user()->dashboardRoute()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

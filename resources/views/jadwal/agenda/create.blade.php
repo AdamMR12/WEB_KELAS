@@ -256,25 +256,7 @@
                 </div>
             </div>
 
-            <!-- 6. Metadata Badge Info Tambahan -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <label for="meta_label" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
-                        Label Info Tambahan (Opsional)
-                    </label>
-                    <input type="text" id="meta_label" name="meta_label" value="{{ old('meta_label') }}" placeholder="Contoh: Peserta / Fasilitas / Pembimbing / Kategori"
-                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
-                </div>
-                <div>
-                    <label for="meta_value" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
-                        Nilai Info Tambahan (Opsional)
-                    </label>
-                    <input type="text" id="meta_value" name="meta_value" value="{{ old('meta_value') }}" placeholder="Contoh: Delegasi SI-2A / E-Sertifikat & Modul"
-                           class="w-full px-4 py-3 rounded-2xl border theme-border text-sm theme-heading focus:ring-2 focus:ring-[#1D4ED8] focus:outline-hidden transition placeholder:text-slate-400">
-                </div>
-            </div>
-
-            <!-- 7. Deskripsi / Keterangan -->
+            <!-- Deskripsi / Keterangan -->
             <div>
                 <label for="deskripsi" class="block font-bold uppercase tracking-wider theme-heading mb-1.5 text-xs">
                     Deskripsi / Catatan Agenda (Opsional)
