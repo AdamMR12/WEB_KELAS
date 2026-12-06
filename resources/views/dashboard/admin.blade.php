@@ -13,10 +13,17 @@
             </p>
         </div>
 
-        <a href="{{ route('profile.edit') }}"
-           class="inline-flex items-center justify-center px-4 py-2 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition self-start">
-            {{ $user->mahasiswa ? 'Edit Profil Mahasiswa' : 'Lengkapi Profil Mahasiswa' }}
-        </a>
+        <div class="flex flex-wrap items-center gap-2 self-start">
+            <a href="{{ route('admin.users.index') }}"
+               class="inline-flex items-center justify-center px-4 py-2 bg-[#DBEAFE] text-[#1E3A8A] text-sm font-semibold rounded-lg hover:bg-[#BFDBFE] transition">
+                + Kelola &amp; Buat Akun
+            </a>
+
+            <a href="{{ route('profile.edit') }}"
+               class="inline-flex items-center justify-center px-4 py-2 bg-[#1D4ED8] text-white text-sm font-medium rounded-lg hover:bg-[#1E40AF] transition">
+                {{ $user->mahasiswa ? 'Edit Profil Mahasiswa' : 'Lengkapi Profil Mahasiswa' }}
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -36,6 +43,10 @@
         </div>
     </div>
 </div>
+
+@include('dashboard._piket')
+
+@include('dashboard._academic_agenda')
 
 @include('dashboard._birthdays')
 

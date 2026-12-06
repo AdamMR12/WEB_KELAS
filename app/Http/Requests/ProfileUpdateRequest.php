@@ -38,6 +38,7 @@ class ProfileUpdateRequest extends FormRequest
 
         return [
             'name'           => ['required', 'string', 'max:255'],
+            'email'          => ['sometimes', 'required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user?->id)],
             'phone'          => ['nullable', 'string', 'max:20'],
             'nim'            => $nimRules,
             'nama_mahasiswa' => ['required', 'string', 'max:100'],

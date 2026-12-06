@@ -1,30 +1,51 @@
 <?php
 
-<<<<<<< HEAD
+use App\Http\Controllers\AdminUserController;
+use App\Http\Controllers\AlbumController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Jadwal\AgendaController;
+use App\Http\Controllers\Jadwal\ScheduleController;
 use App\Http\Controllers\Kas\AnggotaController;
-use App\Http\Controllers\Kas\DashboardController;
-use App\Http\Controllers\Kas\LaporanController;
+use App\Http\Controllers\Kas\DashboardController as KasDashboardController;
+use App\Http\Controllers\Kas\LaporanController as KasLaporanController;
 use App\Http\Controllers\Kas\PembayaranController;
 use App\Http\Controllers\Kas\PengeluaranController;
 use App\Http\Controllers\Kas\PeriodeController;
-use Illuminate\Support\Facades\Route;
-=======
-use App\Http\Controllers\AgendaController;
-use App\Http\Controllers\AlbumController;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KelasController;
+use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\MemoriLaporanController;
 use App\Http\Controllers\PesanController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SpotifyPlaylistController;
+use App\Http\Controllers\StrukturKelasController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\EmailVerificationController;
-use App\Http\Controllers\Auth\ForgotPasswordController;
-use App\Http\Controllers\Auth\ResetPasswordController;
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
+
+Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route(auth()->user()->dashboardRoute());
+    }
+
+    return redirect()->route('login');
+})->name('home');
+
+// Autentikasi & Lupa password (tamu)
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'showForm'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
+
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
+
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showForm'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->name('password.update');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -32,28 +53,11 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-<<<<<<< HEAD
-    return redirect()->route('kas.dashboard');
-=======
-    if (auth()->check()) {
-        return redirect()->route(auth()->user()->dashboardRoute());
-    }
-
-    return redirect()->route('login');
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
-})->name('home');
-
 Route::prefix('kas')->name('kas.')->middleware('auto.kas')->group(function () {
 
-<<<<<<< HEAD
     // Semua peran (setelah auto-login): dashboard dan daftar anggota
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [KasDashboardController::class, 'index'])->name('dashboard');
     Route::get('/anggota', [AnggotaController::class, 'index'])->name('anggota.index');
-=======
-    Route::get('/forgot-password', [ForgotPasswordController::class, 'showForm'])->name('password.request');
-    Route::post('/forgot-password', [ForgotPasswordController::class, 'send'])->name('password.email');
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
 
     // Admin: kelola data anggota
     Route::middleware('kas:admin')->group(function () {
@@ -81,20 +85,23 @@ Route::prefix('kas')->name('kas.')->middleware('auto.kas')->group(function () {
 
     // Admin dan bendahara: laporan kas
     Route::middleware('kas:admin,bendahara')->group(function () {
-        Route::get('/laporan', [LaporanController::class, 'index'])->name('laporan');
+        Route::get('/laporan', [KasLaporanController::class, 'index'])->name('laporan');
     });
 });
-<<<<<<< HEAD
-=======
 
 // Logout
 Route::post('/logout', [LogoutController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
 
-// Dashboard per level
+// Dashboard, Jadwal/Agenda Admin & CRUD Struktur Kelas (level:1)
 Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
-    Route::get('/admin/dashboard', [DashboardController::class, 'admin'])->name('dashboard.admin');
+    Route::get('/dashboard/admin', [DashboardController::class, 'admin'])->name('dashboard.admin');
+
+    Route::get('/admin/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::post('/admin/users', [AdminUserController::class, 'store'])->name('admin.users.store');
+    Route::patch('/admin/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->whereNumber('user')->name('admin.users.toggle-active');
+    Route::patch('/admin/users/{user}/verify', [AdminUserController::class, 'verifyEmail'])->whereNumber('user')->name('admin.users.verify');
 
     Route::get('/jadwal/create', [ScheduleController::class, 'create'])->name('jadwal.create');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('jadwal.store');
@@ -108,15 +115,24 @@ Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
 
     Route::post('/agenda/kategori', [AgendaController::class, 'storeCategory'])->name('agenda.category.store');
     Route::delete('/agenda/kategori/{category}', [AgendaController::class, 'destroyCategory'])->name('agenda.category.destroy');
-    Route::post('/agenda/status', [AgendaController::class, 'storeStatus'])->name('agenda.status.store');
-    Route::delete('/agenda/status/{status}', [AgendaController::class, 'destroyStatus'])->name('agenda.status.destroy');
+
+    // CRUD Profil Kelas (Kelompok 4)
+    Route::resource('kelas', KelasController::class)->except(['index', 'show']);
+
+    // CRUD Data Mahasiswa (Kelompok 4)
+    Route::resource('mahasiswa', MahasiswaController::class)->except(['index', 'show']);
+
+    // Atur Jabatan Pengurus (Kelompok 4)
+    Route::post('/struktur-kelas/pengurus', [StrukturKelasController::class, 'storePengurus'])->name('struktur-kelas.pengurus.store');
+    Route::put('/struktur-kelas/pengurus/{nim}', [StrukturKelasController::class, 'updatePengurus'])->name('struktur-kelas.pengurus.update');
+    Route::delete('/struktur-kelas/pengurus/{nim}', [StrukturKelasController::class, 'destroyPengurus'])->name('struktur-kelas.pengurus.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'level:2'])->group(function () {
     Route::get('/user/dashboard', [DashboardController::class, 'user'])->name('dashboard.user');
 });
 
-// Jadwal, Agenda, Profil Pengguna & Memori Wall (semua user login terverifikasi)
+// Jadwal, Agenda, Profil Pengguna, Memori Wall & Modul Struktur Kelas (semua user login terverifikasi)
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/jadwal', [ScheduleController::class, 'index'])->name('jadwal.index');
     Route::get('/agenda', [AgendaController::class, 'index'])->name('agenda.index');
@@ -142,6 +158,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/pesan/{pesan}', [PesanController::class, 'destroy'])->whereNumber('pesan')->name('pesan.destroy');
 
     Route::post('/laporan', [MemoriLaporanController::class, 'store'])->name('laporan.store');
+
+    // Modul Kelompok 4 (Read Profil Kelas, Mahasiswa, Struktur Kelas & Generate Laporan Kelas)
+    Route::get('/kelas', [KelasController::class, 'index'])->name('kelas.index');
+    Route::get('/kelas/{kela}', [KelasController::class, 'show'])->name('kelas.show');
+
+    Route::get('/mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
+    Route::get('/mahasiswa/{mahasiswa}', [MahasiswaController::class, 'show'])->name('mahasiswa.show');
+
+    Route::get('/struktur-kelas', [StrukturKelasController::class, 'index'])->name('struktur-kelas.index');
+
+    Route::get('/laporan-kelas', [LaporanController::class, 'index'])->name('laporan-kelas.index');
+    Route::get('/laporan-kelas/mahasiswa/pdf', [LaporanController::class, 'mahasiswaPdf'])->name('laporan-kelas.mahasiswa.pdf');
+    Route::get('/laporan-kelas/mahasiswa/excel', [LaporanController::class, 'mahasiswaExcel'])->name('laporan-kelas.mahasiswa.excel');
+    Route::get('/laporan-kelas/kelas/pdf', [LaporanController::class, 'kelasPdf'])->name('laporan-kelas.kelas.pdf');
 
     // Admin Memori Wall
     Route::middleware('level:1')->group(function () {
@@ -170,4 +200,5 @@ Route::middleware('auth')->group(function () {
         ->middleware('throttle:6,1')
         ->name('verification.send');
 });
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
+
+require __DIR__.'/piket.php';

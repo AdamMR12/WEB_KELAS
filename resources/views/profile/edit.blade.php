@@ -80,6 +80,35 @@
                         <input type="text" id="phone" name="phone" value="{{ old('phone', $user->phone) }}" placeholder="Contoh: 081234567890"
                                class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
                     </div>
+
+                    <div class="md:col-span-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                            <label for="email" class="block text-sm font-medium text-gray-700">Email (Gmail)</label>
+                            @if($user->hasVerifiedEmail())
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-green-100 text-green-800">
+                                    ✓ Gmail Terverifikasi
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">
+                                    Belum Verifikasi Gmail
+                                </span>
+                            @endif
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required
+                                   placeholder="contoh@gmail.com"
+                                   class="flex-1 border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
+                            @if(! $user->hasVerifiedEmail())
+                                <button type="submit" form="verify-gmail-form"
+                                        class="px-4 py-2 rounded bg-[#DBEAFE] text-[#1E3A8A] text-xs font-semibold hover:bg-[#BFDBFE] transition shrink-0 cursor-pointer">
+                                    Kirim Verifikasi Gmail
+                                </button>
+                            @endif
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500">
+                            Digunakan untuk login dan fitur Lupa Password. Jika Anda mengganti alamat email, link verifikasi baru akan dikirim ke Gmail tersebut.
+                        </p>
+                    </div>
                 </div>
             </div>
 
@@ -152,6 +181,10 @@
                 </button>
             </form>
         @endif
+
+        <form id="verify-gmail-form" method="POST" action="{{ route('verification.send') }}" class="hidden">
+            @csrf
+        </form>
     </div>
 </div>
 @endsection

@@ -1,29 +1,35 @@
 <?php
 
+use App\Http\Middleware\AutoLoginKas;
+use App\Http\Middleware\CheckLevel;
+use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\KasAuth;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        then: function () {
+            Route::middleware('web')->group(base_path('routes/piket.php'));
+        },
     )
     ->withMiddleware(function (Middleware $middleware) {
-<<<<<<< HEAD
-        $middleware->alias([
-            'kas'      => \App\Http\Middleware\KasAuth::class,
-            'auto.kas' => \App\Http\Middleware\AutoLoginKas::class,
-=======
         $middleware->trustProxies(at: '*');
 
         $middleware->alias([
-            'level' => \App\Http\Middleware\CheckLevel::class,
-            'kas'   => \App\Http\Middleware\KasAuth::class,
->>>>>>> 0fb82ff89cb7c82e3ad16464b64bd5802071d5ba
+            'level' => CheckLevel::class,
+            'role' => EnsureUserHasRole::class,
+            'kas' => KasAuth::class,
+            'auto.kas' => AutoLoginKas::class,
         ]);
+
+        $middleware->redirectUsersTo(fn () => route(auth()->user()->dashboardRoute()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

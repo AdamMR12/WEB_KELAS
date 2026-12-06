@@ -22,16 +22,16 @@ class PiketContext
 
     public static function admin(): ?User
     {
-        if (auth()->check() && auth()->user()->role === 'admin') {
+        if (auth()->check() && (auth()->user()->isAdmin() || auth()->user()->role === 'admin')) {
             return auth()->user();
         }
 
-        return User::query()->where('role', 'admin')->orderBy('id')->first();
+        return User::query()->where('level', 1)->orWhere('role', 'admin')->orderBy('id')->first();
     }
 
     public static function petugas(?Request $request = null): ?User
     {
-        if (auth()->check() && auth()->user()->role === 'petugas') {
+        if (auth()->check()) {
             return auth()->user();
         }
 

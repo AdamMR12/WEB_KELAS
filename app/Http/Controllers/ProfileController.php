@@ -33,19 +33,28 @@ class ProfileController extends Controller
         $nim = trim($validated['nim']);
         $oldFotoToDelete = null;
         $newFotoPath = null;
+        $emailChanged = array_key_exists('email', $validated)
+            && strtolower(trim((string) $validated['email'])) !== strtolower($user->email);
 
         if ($request->hasFile('foto')) {
             $newFotoPath = $request->file('foto')->store('mahasiswa/foto', 'public');
         }
 
         try {
-            DB::transaction(function () use ($user, $validated, $nim, $newFotoPath, &$oldFotoToDelete): void {
-                $user->update([
+            DB::transaction(function () use ($user, $validated, $nim, $newFotoPath, $emailChanged, &$oldFotoToDelete): void {
+                $userPayload = [
                     'name'  => trim($validated['name']),
                     'phone' => isset($validated['phone']) && trim((string) $validated['phone']) !== ''
                         ? trim((string) $validated['phone'])
                         : null,
-                ]);
+                ];
+
+                if ($emailChanged) {
+                    $userPayload['email'] = strtolower(trim((string) $validated['email']));
+                    $userPayload['email_verified_at'] = null;
+                }
+
+                $user->forceFill($userPayload)->save();
 
                 $mahasiswa = $user->mahasiswa;
 
@@ -87,6 +96,13 @@ class ProfileController extends Controller
 
         if ($oldFotoToDelete !== null) {
             Storage::disk('public')->delete($oldFotoToDelete);
+        }
+
+        if ($emailChanged) {
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')
+                ->with('success', 'Profil & Gmail diperbarui. Link verifikasi telah dikirim ke Gmail baru Anda.');
         }
 
         return redirect()->route('profile.edit')

@@ -21,7 +21,7 @@ class User extends Authenticatable implements MustVerifyEmail
     ];
 
     protected $fillable = [
-        'name', 'email', 'password', 'level', 'phone', 'is_active',
+        'name', 'email', 'password', 'level', 'role', 'phone', 'is_active',
     ];
 
     protected $hidden = [
@@ -37,6 +37,11 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isAdmin(): bool { return $this->level === self::LEVEL_ADMIN; }
     public function isUser(): bool  { return $this->level === self::LEVEL_USER; }
+
+    public function isRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
 
     public function hasLevel(int|array $levels): bool
     {
@@ -66,6 +71,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function spotifyPlaylist(): HasOne
     {
         return $this->hasOne(SpotifyPlaylist::class);
+    }
+
+    public function piket(): HasOne
+    {
+        return $this->hasOne(Piket::class);
     }
 
     public function hasMahasiswaProfile(): bool

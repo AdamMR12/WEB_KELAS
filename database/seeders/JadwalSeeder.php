@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\AgendaCategory;
-use App\Models\AgendaStatus;
+use App\Models\Jadwal\AgendaCategory;
+use App\Models\Jadwal\AgendaStatus;
 use Illuminate\Database\Seeder;
 
 class JadwalSeeder extends Seeder
@@ -20,7 +20,7 @@ class JadwalSeeder extends Seeder
             AgendaCategory::updateOrCreate(['kode' => $cat['kode']], $cat);
         }
 
-        foreach (['Mendatang', 'Pendaftaran Dibuka', 'Tahap Seleksi', 'Pengumpulan Donasi', 'Sedang Berlangsung'] as $st) {
+        foreach (['Wajib', 'Tidak Wajib'] as $st) {
             AgendaStatus::firstOrCreate(['nama' => $st]);
         }
     }

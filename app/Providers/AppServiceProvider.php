@@ -2,8 +2,8 @@
 
 namespace App\Providers;
 
-use App\Models\JadwalAgenda;
-use App\Models\JadwalMk;
+use App\Models\Jadwal\JadwalAgenda;
+use App\Models\Jadwal\JadwalMk;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -45,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             if (Schema::hasTable('jadwal_agenda')) {
-                $upcomingAgendas = JadwalAgenda::with(['agendaNonAkademik', 'ruanganLokasi'])
+                $upcomingAgendas = JadwalAgenda::with(['agendaAkademik.ruanganLokasi', 'agendaNonAkademik'])
                     ->whereDate('tanggal', '>=', $today)
                     ->orderBy('tanggal')
                     ->orderBy('jam_mulai')
