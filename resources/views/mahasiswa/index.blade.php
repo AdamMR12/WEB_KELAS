@@ -159,14 +159,18 @@
                         $emailMhs    = $mhs->pengurus?->Email ?? $mhs->Email ?? '-';
                         $noHpMhs     = $mhs->pengurus?->No_WhatsApp ?? $mhs->No_HP ?? '';
                         $editPayload = [
-                            'nim'           => $mhs->NIM,
-                            'nama'          => $mhs->Nama_Mahasiswa,
-                            'id_kelas'      => $mhs->ID_Kelas,
-                            'id_jabatan'    => $mhs->pengurus?->ID_Jabatan ?? '',
-                            'gender'        => $mhs->Gender ?? 'Laki-laki',
-                            'tanggal_lahir' => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
-                            'email'         => $emailMhs === '-' ? '' : $emailMhs,
-                            'no_hp'         => $noHpMhs,
+                            'nim'             => $mhs->NIM,
+                            'nama'            => $mhs->Nama_Mahasiswa,
+                            'id_kelas'        => $mhs->ID_Kelas,
+                            'kelas_nama'      => $mhs->kelas ? ($mhs->kelas->Nama_Kelas . ' (' . $mhs->kelas->Angkatan . ')') : $mhs->ID_Kelas,
+                            'id_jabatan'      => $mhs->pengurus?->ID_Jabatan ?? '',
+                            'gender'          => $mhs->Gender ?? 'Laki-laki',
+                            'tanggal_lahir'   => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
+                            'email'           => $emailMhs === '-' ? '' : $emailMhs,
+                            'no_hp'           => $noHpMhs,
+                            'alamat_domisili' => $mhs->Alamat_Domisili ?? '',
+                            'foto_url'        => $mhs->foto_url,
+                            'cv_url'          => $mhs->cv_url,
                         ];
                     @endphp
                     <tr class="hover:bg-[#F8FAFC] transition-colors">
@@ -270,22 +274,30 @@
             $emailMhs    = $mhs->pengurus?->Email ?? $mhs->Email ?? '';
             $noHpMhs     = $mhs->pengurus?->No_WhatsApp ?? $mhs->No_HP ?? '';
             $editPayload = [
-                'nim'           => $mhs->NIM,
-                'nama'          => $mhs->Nama_Mahasiswa,
-                'id_kelas'      => $mhs->ID_Kelas,
-                'id_jabatan'    => $mhs->pengurus?->ID_Jabatan ?? '',
-                'gender'        => $mhs->Gender ?? 'Laki-laki',
-                'tanggal_lahir' => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
-                'email'         => $emailMhs,
-                'no_hp'         => $noHpMhs,
+                'nim'             => $mhs->NIM,
+                'nama'            => $mhs->Nama_Mahasiswa,
+                'id_kelas'        => $mhs->ID_Kelas,
+                'kelas_nama'      => $mhs->kelas ? ($mhs->kelas->Nama_Kelas . ' (' . $mhs->kelas->Angkatan . ')') : $mhs->ID_Kelas,
+                'id_jabatan'      => $mhs->pengurus?->ID_Jabatan ?? '',
+                'gender'          => $mhs->Gender ?? 'Laki-laki',
+                'tanggal_lahir'   => $mhs->Tanggal_Lahir ? $mhs->Tanggal_Lahir->format('Y-m-d') : '',
+                'email'           => $emailMhs,
+                'no_hp'           => $noHpMhs,
+                'alamat_domisili' => $mhs->Alamat_Domisili ?? '',
+                'foto_url'        => $mhs->foto_url,
+                'cv_url'          => $mhs->cv_url,
             ];
         @endphp
         <div class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 space-y-3">
             <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center space-x-3 min-w-0">
-                    <div class="w-11 h-11 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] font-black text-sm flex items-center justify-center flex-shrink-0">
-                        {{ strtoupper(substr($mhs->Nama_Mahasiswa, 0, 1)) }}
-                    </div>
+                    @if($mhs->foto_url)
+                        <img src="{{ $mhs->foto_url }}" alt="{{ $mhs->Nama_Mahasiswa }}" class="w-11 h-11 rounded-xl object-cover border border-[#BFDBFE] flex-shrink-0">
+                    @else
+                        <div class="w-11 h-11 rounded-xl bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] font-black text-sm flex items-center justify-center flex-shrink-0">
+                            {{ strtoupper(substr($mhs->Nama_Mahasiswa, 0, 1)) }}
+                        </div>
+                    @endif
                     <div class="min-w-0">
                         <h4 class="font-bold text-[#0F172A] text-sm truncate leading-snug">{{ $mhs->Nama_Mahasiswa }}</h4>
                         <span class="text-xs text-[#475569] font-mono block">{{ $mhs->NIM }}</span>
@@ -360,11 +372,10 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-[#0F172A] mb-1">Kelas</label>
-                    <select name="ID_Kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
-                        @foreach($daftarKelas as $kls)
-                            <option value="{{ $kls->ID_Kelas }}">{{ $kls->Nama_Kelas }} ({{ $kls->Angkatan }})</option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="ID_Kelas" value="{{ $activeKelas?->ID_Kelas ?? '' }}">
+                    <input type="text" readonly
+                           value="{{ $activeKelas ? ($activeKelas->Nama_Kelas . ' (' . $activeKelas->Angkatan . ')') : 'Belum ada kelas terdaftar' }}"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-[#0F172A] font-semibold text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#0F172A] mb-1">Tanggal Lahir (Opsional)</label>
@@ -392,8 +403,29 @@
 
             <div>
                 <label class="block text-xs font-bold text-[#0F172A] mb-1">Email Mahasiswa</label>
-                <input type="email" name="Email" value="{{ old('Email') }}" placeholder="nama@mhs.polsub.ac.id"
+                <input type="email" name="Email" value="{{ old('Email') }}"
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Alamat Domisili</label>
+                <textarea name="Alamat_Domisili" rows="2" placeholder="Alamat domisili saat ini..."
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">{{ old('Alamat_Domisili') }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Foto Mahasiswa</label>
+                    <input type="file" name="Foto" accept="image/jpeg,image/png,image/webp"
+                           class="w-full text-xs text-[#475569] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#DBEAFE] file:text-[#0369A1] hover:file:bg-[#BFDBFE] border border-slate-300 rounded-xl p-1.5">
+                    <span class="text-[10px] text-[#475569] block mt-1">JPG, PNG, WebP (Maks. 2 MB)</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Curriculum Vitae / CV (Opsional)</label>
+                    <input type="file" name="CV" accept=".pdf,.doc,.docx"
+                           class="w-full text-xs text-[#475569] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#DBEAFE] file:text-[#0369A1] hover:file:bg-[#BFDBFE] border border-slate-300 rounded-xl p-1.5">
+                    <span class="text-[10px] text-[#475569] block mt-1">PDF, DOC, DOCX (Maks. 5 MB)</span>
+                </div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
@@ -439,11 +471,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-[#0F172A] mb-1">Kelas</label>
-                    <select id="edit-kelas" name="ID_Kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
-                        @foreach($daftarKelas as $kls)
-                            <option value="{{ $kls->ID_Kelas }}">{{ $kls->Nama_Kelas }} ({{ $kls->Angkatan }})</option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" id="edit-kelas" name="ID_Kelas">
+                    <input type="text" id="edit-kelas-label" readonly
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-[#F8FAFC] text-[#0F172A] font-semibold text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-[#0F172A] mb-1">Tanggal Lahir</label>
@@ -475,6 +505,27 @@
                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
             </div>
 
+            <div>
+                <label class="block text-xs font-bold text-[#0F172A] mb-1">Alamat Domisili</label>
+                <textarea id="edit-alamat" name="Alamat_Domisili" rows="2" placeholder="Alamat domisili saat ini..."
+                          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Ganti Foto Mahasiswa</label>
+                    <input type="file" name="Foto" accept="image/jpeg,image/png,image/webp"
+                           class="w-full text-xs text-[#475569] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#DBEAFE] file:text-[#0369A1] hover:file:bg-[#BFDBFE] border border-slate-300 rounded-xl p-1.5">
+                    <span id="edit-foto-status" class="text-[10px] text-[#475569] block mt-1">Biarkan kosong jika tidak diganti</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Ganti / Upload CV</label>
+                    <input type="file" name="CV" accept=".pdf,.doc,.docx"
+                           class="w-full text-xs text-[#475569] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-[#DBEAFE] file:text-[#0369A1] hover:file:bg-[#BFDBFE] border border-slate-300 rounded-xl p-1.5">
+                    <div id="edit-cv-status" class="text-[10px] text-[#475569] mt-1">PDF, DOC, DOCX (Maks. 5 MB)</div>
+                </div>
+            </div>
+
             <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
                 <button type="button" onclick="closeModal('modal-edit-mhs')" class="px-4 py-2.5 rounded-xl text-xs font-bold text-[#475569] bg-[#F8FAFC] hover:bg-slate-100">Batal</button>
                 <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#1D4ED8] hover:bg-[#1E40AF] text-white shadow-sm">Simpan Perubahan</button>
@@ -504,11 +555,28 @@
         document.getElementById('edit-nim').value = data.nim || '';
         document.getElementById('edit-nama').value = data.nama || '';
         document.getElementById('edit-kelas').value = data.id_kelas || '';
+        document.getElementById('edit-kelas-label').value = data.kelas_nama || data.id_kelas || '-';
         document.getElementById('edit-tgllahir').value = data.tanggal_lahir || '';
         document.getElementById('edit-jabatan').value = data.id_jabatan || '';
         document.getElementById('edit-nohp').value = data.no_hp || '';
         document.getElementById('edit-email').value = data.email || '';
+        document.getElementById('edit-alamat').value = data.alamat_domisili || '';
         document.getElementById('edit-gender').value = data.gender || 'Laki-laki';
+
+        const fotoStatus = document.getElementById('edit-foto-status');
+        if (fotoStatus) {
+            fotoStatus.textContent = data.foto_url ? 'Foto saat ini sudah tersimpan (biarkan kosong jika tidak diganti)' : 'Belum ada foto tersimpan (JPG, PNG, WebP maks. 2 MB)';
+        }
+
+        const cvStatus = document.getElementById('edit-cv-status');
+        if (cvStatus) {
+            if (data.cv_url) {
+                cvStatus.innerHTML = '<a href="' + data.cv_url + '" target="_blank" class="text-[#1D4ED8] font-bold hover:underline">Lihat CV tersimpan</a> • Upload baru untuk mengganti';
+            } else {
+                cvStatus.textContent = 'PDF, DOC, DOCX (Maks. 5 MB)';
+            }
+        }
+
         openModal('modal-edit-mhs');
     }
 </script>

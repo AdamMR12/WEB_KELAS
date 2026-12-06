@@ -53,9 +53,14 @@ class MahasiswaController extends Controller
 
         $notFound = ($search !== '' || $kelasId || $jabatanId) && $daftarMahasiswa->isEmpty();
 
+        $daftarKelas = Kelas::orderBy('Nama_Kelas')->get();
+        $activeKelas = ($kelasId ? Kelas::find($kelasId) : null)
+            ?? Kelas::orderByDesc('Angkatan')->orderBy('Nama_Kelas')->first();
+
         return view('mahasiswa.index', [
             'daftarMahasiswa' => $daftarMahasiswa,
-            'daftarKelas'     => Kelas::orderBy('Nama_Kelas')->get(),
+            'daftarKelas'     => $daftarKelas,
+            'activeKelas'     => $activeKelas,
             'daftarJabatan'   => Jabatan::orderBy('ID_Jabatan')->get(),
             'stats'           => $stats,
             'search'          => $search,
@@ -77,21 +82,26 @@ class MahasiswaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'NIM'            => ['required', 'string', 'max:15', 'unique:mahasiswa,NIM'],
-            'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
-            'Gender'         => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
-            'Tanggal_Lahir'  => ['nullable', 'date'],
-            'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
-            'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:20'],
-            'Email'          => ['nullable', 'email', 'max:100'],
+            'NIM'             => ['required', 'string', 'max:15', 'unique:mahasiswa,NIM'],
+            'Nama_Mahasiswa'  => ['required', 'string', 'max:100'],
+            'Gender'          => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
+            'Tanggal_Lahir'   => ['nullable', 'date'],
+            'ID_Kelas'        => ['required', 'string', 'exists:kelas,ID_Kelas'],
+            'Foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'CV'              => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'Alamat_Domisili' => ['nullable', 'string', 'max:500'],
+            'ID_Jabatan'      => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
+            'No_WhatsApp'     => ['nullable', 'string', 'max:20'],
+            'Email'           => ['nullable', 'email', 'max:100'],
         ], [
             'NIM.required'            => 'NIM wajib diisi.',
             'NIM.unique'              => 'NIM mahasiswa sudah terdaftar.',
             'Nama_Mahasiswa.required' => 'Nama mahasiswa wajib diisi.',
             'ID_Kelas.required'       => 'Kelas wajib dipilih.',
             'Foto.image'              => 'File foto harus berupa gambar (JPG, PNG, WebP).',
+            'Foto.max'                => 'Ukuran foto maksimal 2 MB.',
+            'CV.mimes'                => 'File CV harus berformat PDF, DOC, atau DOCX.',
+            'CV.max'                  => 'Ukuran file CV maksimal 5 MB.',
         ]);
 
         if ($conflictMsg = $this->checkRoleConflict($validated['ID_Jabatan'] ?? null, $validated['ID_Kelas'], $validated['NIM'])) {
@@ -103,15 +113,26 @@ class MahasiswaController extends Controller
             $fotoPath = $request->file('Foto')->store('mahasiswa', 'public');
         }
 
+        $cvPath = null;
+        if ($request->hasFile('CV')) {
+            $cvPath = $request->file('CV')->store('mahasiswa/cv', 'public');
+        }
+
+        $alamat = isset($validated['Alamat_Domisili']) && trim($validated['Alamat_Domisili']) !== ''
+            ? trim($validated['Alamat_Domisili'])
+            : null;
+
         $mahasiswa = Mahasiswa::create([
-            'NIM'            => trim($validated['NIM']),
-            'Nama_Mahasiswa' => trim($validated['Nama_Mahasiswa']),
-            'Gender'         => $validated['Gender'] ?? 'Laki-laki',
-            'Email'          => $validated['Email'] ?? null,
-            'No_HP'          => $validated['No_WhatsApp'] ?? null,
-            'Tanggal_Lahir'  => $validated['Tanggal_Lahir'] ?? null,
-            'ID_Kelas'       => $validated['ID_Kelas'],
-            'Foto'           => $fotoPath,
+            'NIM'             => trim($validated['NIM']),
+            'Nama_Mahasiswa'  => trim($validated['Nama_Mahasiswa']),
+            'Gender'          => $validated['Gender'] ?? 'Laki-laki',
+            'Email'           => $validated['Email'] ?? null,
+            'No_HP'           => $validated['No_WhatsApp'] ?? null,
+            'Alamat_Domisili' => $alamat,
+            'Tanggal_Lahir'   => $validated['Tanggal_Lahir'] ?? null,
+            'ID_Kelas'        => $validated['ID_Kelas'],
+            'Foto'            => $fotoPath,
+            'CV'              => $cvPath,
         ]);
 
         if (! empty($validated['ID_Jabatan'])) {
@@ -154,17 +175,23 @@ class MahasiswaController extends Controller
     public function update(Request $request, Mahasiswa $mahasiswa)
     {
         $validated = $request->validate([
-            'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
-            'Gender'         => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
-            'Tanggal_Lahir'  => ['nullable', 'date'],
-            'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
-            'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:20'],
-            'Email'          => ['nullable', 'email', 'max:100'],
+            'Nama_Mahasiswa'  => ['required', 'string', 'max:100'],
+            'Gender'          => ['nullable', 'string', 'in:Laki-laki,Perempuan'],
+            'Tanggal_Lahir'   => ['nullable', 'date'],
+            'ID_Kelas'        => ['required', 'string', 'exists:kelas,ID_Kelas'],
+            'Foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'CV'              => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'Alamat_Domisili' => ['nullable', 'string', 'max:500'],
+            'ID_Jabatan'      => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
+            'No_WhatsApp'     => ['nullable', 'string', 'max:20'],
+            'Email'           => ['nullable', 'email', 'max:100'],
         ], [
             'Nama_Mahasiswa.required' => 'Nama mahasiswa wajib diisi.',
             'ID_Kelas.required'       => 'Kelas wajib dipilih.',
+            'Foto.image'              => 'File foto harus berupa gambar (JPG, PNG, WebP).',
+            'Foto.max'                => 'Ukuran foto maksimal 2 MB.',
+            'CV.mimes'                => 'File CV harus berformat PDF, DOC, atau DOCX.',
+            'CV.max'                  => 'Ukuran file CV maksimal 5 MB.',
         ]);
 
         if ($conflictMsg = $this->checkRoleConflict($validated['ID_Jabatan'] ?? null, $validated['ID_Kelas'], $mahasiswa->NIM)) {
@@ -179,14 +206,28 @@ class MahasiswaController extends Controller
             $fotoPath = $request->file('Foto')->store('mahasiswa', 'public');
         }
 
+        $cvPath = $mahasiswa->CV;
+        if ($request->hasFile('CV')) {
+            if ($cvPath && Storage::disk('public')->exists($cvPath)) {
+                Storage::disk('public')->delete($cvPath);
+            }
+            $cvPath = $request->file('CV')->store('mahasiswa/cv', 'public');
+        }
+
+        $alamat = isset($validated['Alamat_Domisili']) && trim($validated['Alamat_Domisili']) !== ''
+            ? trim($validated['Alamat_Domisili'])
+            : null;
+
         $mahasiswa->update([
-            'Nama_Mahasiswa' => trim($validated['Nama_Mahasiswa']),
-            'Gender'         => $validated['Gender'] ?? ($mahasiswa->Gender ?? 'Laki-laki'),
-            'Email'          => $validated['Email'] ?? null,
-            'No_HP'          => $validated['No_WhatsApp'] ?? null,
-            'Tanggal_Lahir'  => $validated['Tanggal_Lahir'] ?? $mahasiswa->Tanggal_Lahir,
-            'ID_Kelas'       => $validated['ID_Kelas'],
-            'Foto'           => $fotoPath,
+            'Nama_Mahasiswa'  => trim($validated['Nama_Mahasiswa']),
+            'Gender'          => $validated['Gender'] ?? ($mahasiswa->Gender ?? 'Laki-laki'),
+            'Email'           => $validated['Email'] ?? null,
+            'No_HP'           => $validated['No_WhatsApp'] ?? null,
+            'Alamat_Domisili' => $alamat,
+            'Tanggal_Lahir'   => $validated['Tanggal_Lahir'] ?? $mahasiswa->Tanggal_Lahir,
+            'ID_Kelas'        => $validated['ID_Kelas'],
+            'Foto'            => $fotoPath,
+            'CV'              => $cvPath,
         ]);
 
         if (! empty($validated['ID_Jabatan'])) {
@@ -211,6 +252,10 @@ class MahasiswaController extends Controller
     {
         if ($mahasiswa->Foto && Storage::disk('public')->exists($mahasiswa->Foto)) {
             Storage::disk('public')->delete($mahasiswa->Foto);
+        }
+
+        if ($mahasiswa->CV && Storage::disk('public')->exists($mahasiswa->CV)) {
+            Storage::disk('public')->delete($mahasiswa->CV);
         }
 
         $mahasiswa->delete();

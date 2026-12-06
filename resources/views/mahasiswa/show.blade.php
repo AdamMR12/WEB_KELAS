@@ -66,6 +66,18 @@
                     <span class="text-sm sm:text-base font-black text-[#0F172A]">{{ $mahasiswa->kelas?->Nama_Kelas ?? $mahasiswa->ID_Kelas }}</span>
                 </div>
 
+                <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-slate-200/80">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-[#475569] block mb-1">Jenis Kelamin:</span>
+                    <span class="text-sm sm:text-base font-black text-[#0F172A]">{{ $mahasiswa->Gender ?? 'Laki-laki' }}</span>
+                </div>
+
+                <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-slate-200/80">
+                    <span class="text-[10px] font-black uppercase tracking-wider text-[#475569] block mb-1">Tanggal Lahir:</span>
+                    <span class="text-sm sm:text-base font-black text-[#0F172A]">
+                        {{ $mahasiswa->Tanggal_Lahir ? $mahasiswa->Tanggal_Lahir->translatedFormat('d F Y') : '-' }}
+                    </span>
+                </div>
+
                 <div class="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-[#DBEAFE]/60 border border-[#BFDBFE]">
                     <span class="text-[10px] font-black uppercase tracking-wider text-[#0369A1] block mb-1">Jabatan di Kelas:</span>
                     <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black {{ $jabatanNama === 'Anggota' ? 'bg-white text-[#0F172A]' : 'bg-[#1D4ED8] text-white' }}">
@@ -96,6 +108,46 @@
                         <span class="text-xs sm:text-sm text-[#475569]">-</span>
                     @endif
                 </div>
+            </div>
+
+            {{-- Alamat Domisili --}}
+            <div class="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#F8FAFC] border border-slate-200/80">
+                <span class="text-[10px] font-black uppercase tracking-wider text-[#475569] block mb-1.5">
+                    <i class="fa-solid fa-location-dot mr-1 text-[#0369A1]"></i> Alamat Domisili:
+                </span>
+                @if(!empty($mahasiswa->Alamat_Domisili))
+                    <p class="text-xs sm:text-sm font-semibold text-[#0F172A] leading-relaxed">{{ $mahasiswa->Alamat_Domisili }}</p>
+                @else
+                    <p class="text-xs sm:text-sm text-[#475569]">Belum diisi</p>
+                @endif
+            </div>
+
+            {{-- Curriculum Vitae (CV) --}}
+            <div class="p-4 sm:p-5 rounded-xl sm:rounded-2xl bg-[#DBEAFE]/40 border border-[#BFDBFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center text-base flex-shrink-0">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-black uppercase tracking-wider text-[#0369A1] block">Curriculum Vitae (CV)</span>
+                        @if($mahasiswa->cv_url)
+                            <span class="text-xs sm:text-sm font-bold text-[#0F172A]">Dokumen CV tersedia</span>
+                        @else
+                            <span class="text-xs sm:text-sm text-[#475569]">CV belum diunggah</span>
+                        @endif
+                    </div>
+                </div>
+                @if($mahasiswa->cv_url)
+                    <a href="{{ $mahasiswa->cv_url }}" target="_blank"
+                       class="px-4 py-2 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-extrabold shadow-xs transition inline-flex items-center justify-center space-x-1.5 flex-shrink-0">
+                        <i class="fa-solid fa-file-arrow-down"></i>
+                        <span>Lihat / Unduh CV</span>
+                    </a>
+                @else
+                    <span class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-[#475569] text-[11px] font-bold text-center">
+                        Belum Tersedia
+                    </span>
+                @endif
             </div>
 
             <div class="pt-4 sm:pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
