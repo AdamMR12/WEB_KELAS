@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminUserController;
 use App\Http\Controllers\AlbumController;
 use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
@@ -96,6 +97,11 @@ Route::post('/logout', [LogoutController::class, 'logout'])
 // Dashboard, Jadwal/Agenda Admin & CRUD Struktur Kelas (level:1)
 Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
     Route::get('/dashboard/admin', [DashboardController::class, 'admin'])->name('dashboard.admin');
+
+    Route::get('/admin/users', [AdminUserController::class, 'index'])->name('admin.users.index');
+    Route::post('/admin/users', [AdminUserController::class, 'store'])->name('admin.users.store');
+    Route::patch('/admin/users/{user}/toggle-active', [AdminUserController::class, 'toggleActive'])->whereNumber('user')->name('admin.users.toggle-active');
+    Route::patch('/admin/users/{user}/verify', [AdminUserController::class, 'verifyEmail'])->whereNumber('user')->name('admin.users.verify');
 
     Route::get('/jadwal/create', [ScheduleController::class, 'create'])->name('jadwal.create');
     Route::post('/jadwal', [ScheduleController::class, 'store'])->name('jadwal.store');

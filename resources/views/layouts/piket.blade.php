@@ -69,6 +69,10 @@
                 <div class="page-context"><span class="eyebrow">{{ auth()->user()->role === 'admin' ? 'Ruang ketua kelas' : 'Ruang petugas' }}</span><strong>@yield('title', 'PiketKu')</strong></div>
                 <div class="topline-actions">
                     <span class="topline-user">{{ auth()->user()->name }}</span>
+                    @php
+                        $unreadNotificationCount = $unreadNotificationCount ?? 0;
+                        $notifications = $notifications ?? collect();
+                    @endphp
                     <details class="notification-menu">
                         <summary class="bell-button" aria-label="Notifikasi, {{ $unreadNotificationCount }} belum dibaca">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>

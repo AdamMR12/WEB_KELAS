@@ -28,9 +28,9 @@
                    class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">
         </div>
 
-        {{-- <div class="text-right text-sm">
+        <div class="text-right text-sm">
             <a href="{{ route('password.request') }}" class="text-[#1D4ED8] hover:underline">Lupa password?</a>
-        </div> --}}
+        </div>
 
         <button class="w-full bg-[#1D4ED8] text-white py-2 rounded hover:bg-[#1E40AF] transition cursor-pointer">Masuk</button>
     </form>

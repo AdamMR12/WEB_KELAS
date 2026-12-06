@@ -37,16 +37,6 @@ class LoginController extends Controller
             return redirect()->route('verification.notice');
         }
 
-        if ($user->role === 'admin') {
-            return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang, ' . $user->name . '!');
-        }
-
-        if ($user->role === 'petugas') {
-            return redirect()->intended(route('petugas.dashboard'))
-                ->with('success', 'Selamat datang, ' . $user->name . '!');
-        }
-
         return redirect()->intended(route($user->dashboardRoute()))
             ->with('success', 'Selamat datang, ' . $user->name . '!');
     }
