@@ -15,7 +15,7 @@ class PiketCrudTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->actingAs(User::factory()->create(['role' => 'admin']));
+        $this->actingAs(User::factory()->create(['level' => 1, 'role' => 'admin', 'email_verified_at' => now()]));
     }
 
     public function test_schedule_list_page_renders(): void

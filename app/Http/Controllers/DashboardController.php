@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Item;
 use App\Models\Jadwal\JadwalAgenda;
 use App\Models\Mahasiswa;
+use App\Models\Pengambilan;
+use App\Models\Piket;
+use App\Models\PiketSwapRequest;
 use App\Models\SpotifyPlaylist;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -22,7 +26,8 @@ class DashboardController extends Controller
             compact('user'),
             $this->birthdayNotifications(),
             $this->academicAgenda(),
-            $this->spotifyShowcase($user)
+            $this->spotifyShowcase($user),
+            $this->piketSummary($user)
         ));
     }
 
@@ -34,7 +39,8 @@ class DashboardController extends Controller
             compact('user'),
             $this->birthdayNotifications(),
             $this->academicAgenda(),
-            $this->spotifyShowcase($user)
+            $this->spotifyShowcase($user),
+            $this->piketSummary($user)
         ));
     }
 
@@ -171,6 +177,58 @@ class DashboardController extends Controller
             'myPlaylist' => $myPlaylist,
             'otherPlaylists' => $otherPlaylists,
             'currentWeekNumber' => $now->isoWeek(),
+        ];
+    }
+
+    private function piketSummary(User $user): array
+    {
+        if (! Schema::hasTable('pikets')) {
+            return [
+                'piketSaya' => null,
+                'effectivePiket' => null,
+                'activeSwap' => null,
+                'piketItems' => collect(),
+                'piketHariIni' => collect(),
+                'piketTotal' => 0,
+                'piketPendingSwaps' => 0,
+                'pengambilanTerbaru' => collect(),
+                'hariIniNama' => null,
+            ];
+        }
+
+        $hariMap = [1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat'];
+        $hariIni = $hariMap[now()->dayOfWeekIso] ?? null;
+
+        $piketSaya = $user->piket?->load(['item', 'latestPengambilan']);
+        $activeSwap = ($piketSaya && Schema::hasTable('piket_swap_requests'))
+            ? PiketSwapRequest::query()
+                ->activeThisWeek()
+                ->where(function ($q) use ($piketSaya): void {
+                    $q->where('requester_piket_id', $piketSaya->id)
+                        ->orWhere('target_piket_id', $piketSaya->id);
+                })
+                ->with(['requesterPiket', 'targetPiket'])
+                ->latest('id')
+                ->first()
+            : null;
+
+        $effectivePiket = $piketSaya;
+        if ($activeSwap && $piketSaya) {
+            $effectivePiket = $activeSwap->requester_piket_id === $piketSaya->id
+                ? $activeSwap->targetPiket
+                : $activeSwap->requesterPiket;
+        }
+
+        return [
+            'piketSaya' => $piketSaya,
+            'effectivePiket' => $effectivePiket,
+            'activeSwap' => $activeSwap,
+            'piketItems' => Schema::hasTable('items') ? Item::query()->orderBy('kode_item')->get() : collect(),
+            'piketHariIni' => $hariIni ? Piket::query()->where('hari', $hariIni)->orderBy('id')->get() : collect(),
+            'piketTotal' => Piket::query()->count(),
+            'piketPendingSwaps' => Schema::hasTable('piket_swap_requests') ? PiketSwapRequest::query()->where('status', 'pending')->count() : 0,
+            'pengambilanTerbaru' => Schema::hasTable('pengambilans') ? Pengambilan::query()->with(['piket.item', 'user'])->latest('id')->take(5)->get() : collect(),
+            'hariIniNama' => $hariIni,
         ];
     }
 }

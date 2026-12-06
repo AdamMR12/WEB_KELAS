@@ -73,6 +73,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(SpotifyPlaylist::class);
     }
 
+    public function piket(): HasOne
+    {
+        return $this->hasOne(Piket::class);
+    }
+
     public function hasMahasiswaProfile(): bool
     {
         return $this->mahasiswa()->exists();

@@ -20,6 +20,11 @@
                         Jadwal Kuliah
                     </a>
 
+                    <a href="{{ route(auth()->user()->isAdmin() ? 'admin.pikets.index' : 'petugas.dashboard') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('admin.pikets.*', 'admin.swaps.*', 'petugas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
+                        Jadwal Piket
+                    </a>
+
                     <a href="{{ route('agenda.index') }}"
                        class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('agenda.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Agenda
@@ -196,6 +201,10 @@
             <a href="{{ route('jadwal.index') }}"
                class="block px-3 py-2 rounded text-sm {{ request()->routeIs('jadwal.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Jadwal Kuliah
+            </a>
+            <a href="{{ route(auth()->user()->isAdmin() ? 'admin.pikets.index' : 'petugas.dashboard') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('admin.pikets.*', 'admin.swaps.*', 'petugas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Jadwal Piket
             </a>
             <a href="{{ route('agenda.index') }}"
                class="block px-3 py-2 rounded text-sm {{ request()->routeIs('agenda.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">

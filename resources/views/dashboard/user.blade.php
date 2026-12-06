@@ -52,7 +52,9 @@
         @endif
     </div>
 
-    @include('dashboard._academic_agenda')
+    @include('dashboard._piket')
+
+@include('dashboard._academic_agenda')
 
     @include('dashboard._birthdays')
 
