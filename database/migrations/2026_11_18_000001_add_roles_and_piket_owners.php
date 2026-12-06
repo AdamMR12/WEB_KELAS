@@ -8,9 +8,11 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('role', 20)->default('petugas')->index();
-        });
+        if (! Schema::hasColumn('users', 'role')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->string('role', 20)->default('petugas')->index();
+            });
+        }
 
         Schema::table('pikets', function (Blueprint $table) {
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
