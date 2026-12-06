@@ -41,7 +41,7 @@ class StrukturKelasController extends Controller
             : collect();
 
         $structure = [
-            'Dosen Wali'  => $activeKelas?->Dosen_Wali ?: 'Rahmat Irsyada, M.Pd. & Usep Abdul Rosid, M.Kom.',
+            'Dosen Wali'  => $activeKelas?->Dosen_Wali ?: 'Agin Sugiwa, M. Ak',
             'Ketua'       => null,
             'Wakil Ketua' => null,
             'Sekretaris'  => null,

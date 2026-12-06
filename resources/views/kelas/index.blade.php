@@ -38,11 +38,6 @@
                         <span>Hapus</span>
                     </button>
                 @endif
-                <button type="button" onclick="openModal('modal-add-profil')"
-                        class="px-4 py-2.5 rounded-xl bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#0369A1] border border-[#BFDBFE] text-xs font-bold transition flex items-center space-x-1.5">
-                    <i class="fa-solid fa-plus"></i>
-                    <span>Tambah Kelas Baru</span>
-                </button>
             @else
                 <div class="text-xs text-[#475569] bg-white px-3.5 py-2 rounded-xl border border-slate-200 shadow-xs text-center">
                     <i class="fa-solid fa-lock text-[#0369A1] mr-1"></i> Mode Mahasiswa (Hanya Lihat)
@@ -127,20 +122,20 @@
                     <div class="w-10 h-10 rounded-xl bg-[#DBEAFE] text-[#0369A1] flex items-center justify-center text-base mb-3">
                         <i class="fa-solid fa-chalkboard-user"></i>
                     </div>
-                    <span class="text-[10px] font-black uppercase text-[#475569] tracking-wider block">Dosen Pembimbing / Wali</span>
+                    <span class="text-[10px] font-black uppercase text-[#475569] tracking-wider block">Wali Dosen</span>
                     <h3 class="text-sm sm:text-base font-black text-[#0F172A] mt-1 leading-snug">
-                        {{ $activeKelas->Dosen_Wali ?: 'Rahmat Irsyada, M.Pd. & Usep Abdul Rosid, M.Kom.' }}
+                        {{ $activeKelas->Dosen_Wali ?: 'Agin Sugiwa, M. Ak' }}
                     </h3>
-                    <p class="text-[11px] sm:text-xs text-[#475569] mt-0.5">Dosen Pengampu Kelas</p>
+                    <p class="text-[11px] sm:text-xs text-[#475569] mt-0.5">Wali Dosen Kelas</p>
                 </div>
 
                 <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs glow-card">
                     <div class="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center text-base mb-3">
-                        <i class="fa-solid fa-code"></i>
+                        <i class="fa-solid fa-users-rectangle"></i>
                     </div>
-                    <span class="text-[10px] font-black uppercase text-[#475569] tracking-wider block">Mata Kuliah &amp; Tim</span>
+                    <span class="text-[10px] font-black uppercase text-[#475569] tracking-wider block">Kelas &amp; Tim</span>
                     <h3 class="text-sm sm:text-base font-black text-[#0F172A] mt-1">
-                        {{ $activeKelas->Mata_Kuliah ?: 'Pemrograman Website [PSI3310]' }}
+                        {{ $activeKelas->Nama_Kelas }}
                     </h3>
                     <p class="text-[11px] sm:text-xs text-[#0369A1] font-bold mt-0.5">Kelompok 4 • Struktur Kelas</p>
                 </div>
@@ -197,28 +192,22 @@
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Institusi / Kampus</label>
-                    <input type="text" name="Institusi" value="{{ old('Institusi', $activeKelas->Institusi ?? 'Politeknik Negeri Subang') }}"
-                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
-                </div>
-
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#0F172A] mb-1">Institusi / Kampus</label>
+                        <input type="text" name="Institusi" value="{{ old('Institusi', $activeKelas->Institusi ?? 'Politeknik Negeri Subang') }}"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-[#0F172A] mb-1">Angkatan</label>
                         <input type="number" name="Angkatan" value="{{ old('Angkatan', $activeKelas->Angkatan) }}" required
                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] font-mono">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-[#0F172A] mb-1">Mata Kuliah</label>
-                        <input type="text" name="Mata_Kuliah" value="{{ old('Mata_Kuliah', $activeKelas->Mata_Kuliah ?? 'Pemrograman Website [PSI3310]') }}"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
-                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Dosen Pengampu / Wali</label>
-                    <input type="text" name="Dosen_Wali" value="{{ old('Dosen_Wali', $activeKelas->Dosen_Wali ?? 'Rahmat Irsyada, M.Pd. & Usep Abdul Rosid, M.Kom.') }}"
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Wali Dosen</label>
+                    <input type="text" name="Dosen_Wali" value="{{ old('Dosen_Wali', $activeKelas->Dosen_Wali ?? 'Agin Sugiwa, M. Ak') }}"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
                 </div>
 
@@ -307,8 +296,8 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Dosen Pengampu / Wali</label>
-                    <input type="text" name="Dosen_Wali" value="Rahmat Irsyada, M.Pd. & Usep Abdul Rosid, M.Kom."
+                    <label class="block text-xs font-bold text-[#0F172A] mb-1">Wali Dosen</label>
+                    <input type="text" name="Dosen_Wali" value="Agin Sugiwa, M. Ak"
                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8]">
                 </div>
 

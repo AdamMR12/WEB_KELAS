@@ -77,17 +77,17 @@
     {{-- BAGAN ORGANISASI HIERARKIS VISUAL --}}
     <div class="flex flex-col items-center">
 
-        {{-- LEVEL 1: DOSEN WALI (Primary Cobalt) --}}
+        {{-- LEVEL 1: WALI DOSEN (Primary Cobalt) --}}
         <div class="flex flex-col items-center mb-3 sm:mb-4 w-full max-w-md">
             <span class="text-[10px] font-black uppercase tracking-widest text-[#475569] mb-2">
-                Pembimbing / Dosen Wali
+                Wali Dosen
             </span>
             <div class="bg-white rounded-2xl sm:rounded-3xl border-2 border-[#1D4ED8] p-4 sm:p-6 shadow-md w-full text-center relative glow-card">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center text-xl sm:text-2xl mx-auto mb-2.5 shadow-sm">
                     <i class="fa-solid fa-chalkboard-user"></i>
                 </div>
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold uppercase bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]">
-                    Dosen Wali
+                    Wali Dosen
                 </span>
                 <h3 class="text-sm sm:text-lg font-black text-[#0F172A] mt-2 leading-snug">
                     {{ $structure['Dosen Wali'] }}

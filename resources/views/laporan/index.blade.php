@@ -169,8 +169,8 @@
                                     <td class="py-3 px-4 text-[#0F172A] font-mono font-bold">{{ $kls->Angkatan }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Dosen Pengampu / Wali</th>
-                                    <td class="py-3 px-4 font-bold text-[#1D4ED8]">{{ $kls->Dosen_Wali ?? 'Rahmat Irsyada, M.Pd. & Usep Abdul Rosid, M.Kom.' }}</td>
+                                    <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Wali Dosen</th>
+                                    <td class="py-3 px-4 font-bold text-[#1D4ED8]">{{ $kls->Dosen_Wali ?? 'Agin Sugiwa, M. Ak' }}</td>
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Jumlah Mahasiswa</th>
@@ -242,9 +242,9 @@
                 </div>
                 <div>
                     <p>Subang, {{ date('d F Y') }}</p>
-                    <p class="font-bold">Dosen Pembimbing / Wali</p>
+                    <p class="font-bold">Wali Dosen</p>
                     <div class="h-20"></div>
-                    <p class="font-bold underline">{{ $activeKelas->Dosen_Wali ?? 'Rahmat Irsyada, M.Pd. / Usep Abdul Rosid, M.Kom.' }}</p>
+                    <p class="font-bold underline">{{ $activeKelas->Dosen_Wali ?? 'Agin Sugiwa, M. Ak' }}</p>
                     <p>D-III Sistem Informasi POLSUB</p>
                 </div>
             </div>
