@@ -2,20 +2,11 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PengambilanController;
 use App\Http\Controllers\PiketController;
 use App\Http\Controllers\PetugasDashboardController;
 use App\Http\Controllers\PiketSwapController;
-
-Route::get('/', fn () => auth()->check()
-	? redirect()->route(auth()->user()->role === 'admin' ? 'admin.dashboard' : 'petugas.dashboard')
-	: redirect()->route('login'));
-
-Route::get('/login', [AuthController::class, 'create'])->name('login');
-Route::post('/login', [AuthController::class, 'store'])->middleware('guest')->name('login.store');
-Route::post('/logout', [AuthController::class, 'destroy'])->middleware('auth')->name('logout');
 Route::get('/notifications', [NotificationController::class, 'index'])
 	->middleware('auth')
 	->name('notifications.index');

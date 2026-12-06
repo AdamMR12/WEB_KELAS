@@ -30,6 +30,26 @@
                         Memori Wall
                     </a>
 
+                    <a href="{{ route('kelas.index') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
+                        Profil Kelas
+                    </a>
+
+                    <a href="{{ route('mahasiswa.index') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('mahasiswa.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
+                        Mahasiswa
+                    </a>
+
+                    <a href="{{ route('struktur-kelas.index') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('struktur-kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
+                        Struktur Kelas
+                    </a>
+
+                    <a href="{{ route('laporan-kelas.index') }}"
+                       class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('laporan-kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
+                        Laporan Kelas
+                    </a>
+
                     <a href="{{ route('profile.edit') }}"
                        class="px-3 py-2 rounded text-sm hover:bg-gray-100 {{ request()->routeIs('profile.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700' }}">
                         Profil
@@ -184,6 +204,22 @@
             <a href="{{ route('album.index') }}"
                class="block px-3 py-2 rounded text-sm {{ request()->routeIs('album.*', 'media.*', 'pesan.*', 'laporan.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
                 Memori Wall
+            </a>
+            <a href="{{ route('kelas.index') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Profil Kelas
+            </a>
+            <a href="{{ route('mahasiswa.index') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('mahasiswa.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Mahasiswa
+            </a>
+            <a href="{{ route('struktur-kelas.index') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('struktur-kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Struktur Kelas
+            </a>
+            <a href="{{ route('laporan-kelas.index') }}"
+               class="block px-3 py-2 rounded text-sm {{ request()->routeIs('laporan-kelas.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
+                Laporan Kelas
             </a>
             <a href="{{ route('profile.edit') }}"
                class="block px-3 py-2 rounded text-sm {{ request()->routeIs('profile.*') ? 'bg-[#DBEAFE] text-[#1E3A8A] font-medium' : 'text-gray-700 hover:bg-gray-100' }}">
