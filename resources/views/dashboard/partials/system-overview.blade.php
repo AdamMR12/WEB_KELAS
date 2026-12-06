@@ -357,9 +357,20 @@
                 <div class="space-y-2">
                     <span class="text-[10px] font-black uppercase tracking-wider text-[#475569] block">Pengurus Inti</span>
                     @forelse($pengurusInti as $p)
+                        @php $namaPengurus = $p->mahasiswa?->Nama_Mahasiswa ?? $p->NIM; @endphp
                         <div class="p-2.5 rounded-xl bg-[#F8FAFC] border border-slate-200/70 flex items-center justify-between gap-2 text-xs">
-                            <span class="text-[11px] font-bold text-[#0369A1] truncate">{{ $p->jabatan?->Nama_Jabatan ?? 'Pengurus' }}</span>
-                            <span class="font-bold text-[#0F172A] truncate text-right">{{ $p->mahasiswa?->Nama_Mahasiswa ?? $p->NIM }}</span>
+                            <div class="flex items-center gap-2 min-w-0">
+                                @if($p->mahasiswa?->foto_url)
+                                    <img src="{{ $p->mahasiswa->foto_url }}" alt="{{ $namaPengurus }}"
+                                         class="w-7 h-7 rounded-lg object-cover border border-[#BFDBFE] shrink-0">
+                                @else
+                                    <div class="w-7 h-7 rounded-lg bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-black text-[10px] shrink-0 border border-[#BFDBFE]">
+                                        {{ strtoupper(substr($namaPengurus, 0, 1)) }}
+                                    </div>
+                                @endif
+                                <span class="font-bold text-[#0F172A] truncate">{{ $namaPengurus }}</span>
+                            </div>
+                            <span class="text-[11px] font-bold text-[#0369A1] shrink-0">{{ $p->jabatan?->Nama_Jabatan ?? 'Pengurus' }}</span>
                         </div>
                     @empty
                         <p class="text-xs text-[#475569] italic py-1">Belum ada pengurus ditetapkan.</p>

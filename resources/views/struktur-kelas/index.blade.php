@@ -114,10 +114,17 @@
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A] mb-3">
                             <i class="fa-solid fa-crown mr-1.5"></i> Ketua Kelas
                         </span>
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center text-lg sm:text-xl font-black mx-auto mb-2.5 shadow-sm">
-                            {{ strtoupper(substr($ketua->Nama_Mahasiswa, 0, 1)) }}
-                        </div>
-                        <h4 class="text-base sm:text-lg font-black text-[#0F172A] leading-snug">{{ $ketua->Nama_Mahasiswa }}</h4>
+                        <a href="{{ route('mahasiswa.show', $ketua->NIM) }}" class="block group">
+                            @if($ketua->foto_url)
+                                <img src="{{ $ketua->foto_url }}" alt="{{ $ketua->Nama_Mahasiswa }}"
+                                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#BFDBFE] mx-auto mb-2.5 shadow-sm">
+                            @else
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#1D4ED8] text-white flex items-center justify-center text-lg sm:text-xl font-black mx-auto mb-2.5 shadow-sm">
+                                    {{ strtoupper(substr($ketua->Nama_Mahasiswa, 0, 1)) }}
+                                </div>
+                            @endif
+                            <h4 class="text-base sm:text-lg font-black text-[#0F172A] group-hover:text-[#1D4ED8] transition leading-snug">{{ $ketua->Nama_Mahasiswa }}</h4>
+                        </a>
                         <p class="text-xs text-[#475569] font-mono mt-0.5">NIM: {{ $ketua->NIM }}</p>
                         @if($emailKetua)
                             <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-[#0369A1] font-semibold truncate">
@@ -152,10 +159,17 @@
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-black uppercase bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE] mb-3">
                             <i class="fa-solid fa-star mr-1.5"></i> Wakil Ketua
                         </span>
-                        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-lg sm:text-xl font-black mx-auto mb-2.5 shadow-sm">
-                            {{ strtoupper(substr($wakil->Nama_Mahasiswa, 0, 1)) }}
-                        </div>
-                        <h4 class="text-base sm:text-lg font-black text-[#0F172A] leading-snug">{{ $wakil->Nama_Mahasiswa }}</h4>
+                        <a href="{{ route('mahasiswa.show', $wakil->NIM) }}" class="block group">
+                            @if($wakil->foto_url)
+                                <img src="{{ $wakil->foto_url }}" alt="{{ $wakil->Nama_Mahasiswa }}"
+                                     class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-[#BFDBFE] mx-auto mb-2.5 shadow-sm">
+                            @else
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-lg sm:text-xl font-black mx-auto mb-2.5 shadow-sm">
+                                    {{ strtoupper(substr($wakil->Nama_Mahasiswa, 0, 1)) }}
+                                </div>
+                            @endif
+                            <h4 class="text-base sm:text-lg font-black text-[#0F172A] group-hover:text-[#1D4ED8] transition leading-snug">{{ $wakil->Nama_Mahasiswa }}</h4>
+                        </a>
                         <p class="text-xs text-[#475569] font-mono mt-0.5">NIM: {{ $wakil->NIM }}</p>
                         @if($emailWakil)
                             <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-[#0369A1] font-semibold truncate">
@@ -200,10 +214,17 @@
                         <i class="fa-solid fa-pen-fancy mr-1.5"></i> Sekretaris
                     </span>
                     @if($sekretaris)
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-base sm:text-lg font-black mx-auto mb-2 shadow-sm">
-                            {{ strtoupper(substr($sekretaris->Nama_Mahasiswa, 0, 1)) }}
-                        </div>
-                        <h4 class="text-sm sm:text-base font-black text-[#0F172A] leading-snug">{{ $sekretaris->Nama_Mahasiswa }}</h4>
+                        <a href="{{ route('mahasiswa.show', $sekretaris->NIM) }}" class="block group">
+                            @if($sekretaris->foto_url)
+                                <img src="{{ $sekretaris->foto_url }}" alt="{{ $sekretaris->Nama_Mahasiswa }}"
+                                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-[#BFDBFE] mx-auto mb-2 shadow-sm">
+                            @else
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-base sm:text-lg font-black mx-auto mb-2 shadow-sm">
+                                    {{ strtoupper(substr($sekretaris->Nama_Mahasiswa, 0, 1)) }}
+                                </div>
+                            @endif
+                            <h4 class="text-sm sm:text-base font-black text-[#0F172A] group-hover:text-[#1D4ED8] transition leading-snug">{{ $sekretaris->Nama_Mahasiswa }}</h4>
+                        </a>
                         <p class="text-xs text-[#475569] font-mono">NIM: {{ $sekretaris->NIM }}</p>
                     @else
                         <div class="py-4 sm:py-5">
@@ -226,10 +247,17 @@
                         <i class="fa-solid fa-wallet mr-1.5"></i> Bendahara
                     </span>
                     @if($bendahara)
-                        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-base sm:text-lg font-black mx-auto mb-2 shadow-sm">
-                            {{ strtoupper(substr($bendahara->Nama_Mahasiswa, 0, 1)) }}
-                        </div>
-                        <h4 class="text-sm sm:text-base font-black text-[#0F172A] leading-snug">{{ $bendahara->Nama_Mahasiswa }}</h4>
+                        <a href="{{ route('mahasiswa.show', $bendahara->NIM) }}" class="block group">
+                            @if($bendahara->foto_url)
+                                <img src="{{ $bendahara->foto_url }}" alt="{{ $bendahara->Nama_Mahasiswa }}"
+                                     class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border-2 border-[#BFDBFE] mx-auto mb-2 shadow-sm">
+                            @else
+                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0369A1] text-white flex items-center justify-center text-base sm:text-lg font-black mx-auto mb-2 shadow-sm">
+                                    {{ strtoupper(substr($bendahara->Nama_Mahasiswa, 0, 1)) }}
+                                </div>
+                            @endif
+                            <h4 class="text-sm sm:text-base font-black text-[#0F172A] group-hover:text-[#1D4ED8] transition leading-snug">{{ $bendahara->Nama_Mahasiswa }}</h4>
+                        </a>
                         <p class="text-xs text-[#475569] font-mono">NIM: {{ $bendahara->NIM }}</p>
                     @else
                         <div class="py-4 sm:py-5">
@@ -249,6 +277,38 @@
             <div class="w-0.5 h-6 sm:h-10 bg-[#BFDBFE] mx-auto mt-4 sm:mt-6"></div>
         </div>
 
+        {{-- LEVEL 3B: PENGURUS LAINNYA (jika ada jabatan tambahan) --}}
+        @if($structure['Lainnya']->isNotEmpty())
+        <div class="w-full max-w-4xl mb-4 sm:mb-6">
+            <div class="text-center mb-2.5 sm:mb-3">
+                <span class="text-[10px] font-black uppercase tracking-widest text-[#475569]">Bidang &amp; Seksi Lainnya</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+                @foreach($structure['Lainnya'] as $lain)
+                    <a href="{{ route('mahasiswa.show', $lain->NIM) }}"
+                       class="bg-white rounded-2xl border border-[#BFDBFE] p-4 shadow-sm glow-card flex items-center space-x-3">
+                        @if($lain->foto_url)
+                            <img src="{{ $lain->foto_url }}" alt="{{ $lain->Nama_Mahasiswa }}"
+                                 class="w-12 h-12 rounded-2xl object-cover border border-[#BFDBFE] flex-shrink-0">
+                        @else
+                            <div class="w-12 h-12 rounded-2xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-black text-sm flex-shrink-0 border border-[#BFDBFE]">
+                                {{ strtoupper(substr($lain->Nama_Mahasiswa, 0, 1)) }}
+                            </div>
+                        @endif
+                        <div class="min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#DBEAFE] text-[#0369A1] mb-1">
+                                {{ $lain->pengurus?->jabatan?->Nama_Jabatan ?? 'Pengurus' }}
+                            </span>
+                            <h4 class="text-xs sm:text-sm font-black text-[#0F172A] truncate">{{ $lain->Nama_Mahasiswa }}</h4>
+                            <p class="text-[10px] text-[#475569] font-mono">{{ $lain->NIM }}</p>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+            <div class="w-0.5 h-6 sm:h-10 bg-[#BFDBFE] mx-auto mt-4 sm:mt-6"></div>
+        </div>
+        @endif
+
         {{-- LEVEL 4: ANGGOTA KELAS --}}
         <div class="w-full max-w-4xl">
             <div class="text-center mb-3 sm:mb-4">
@@ -260,9 +320,14 @@
                     @forelse($structure['Anggota'] as $ang)
                     <a href="{{ route('mahasiswa.show', $ang->NIM) }}"
                        class="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#F8FAFC] hover:bg-[#DBEAFE]/50 border border-slate-200 hover:border-[#BFDBFE] transition flex items-center space-x-3">
-                        <div class="w-9 h-9 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-black text-xs flex-shrink-0 border border-[#BFDBFE]">
-                            {{ strtoupper(substr($ang->Nama_Mahasiswa, 0, 1)) }}
-                        </div>
+                        @if($ang->foto_url)
+                            <img src="{{ $ang->foto_url }}" alt="{{ $ang->Nama_Mahasiswa }}"
+                                 class="w-9 h-9 rounded-xl object-cover border border-[#BFDBFE] flex-shrink-0">
+                        @else
+                            <div class="w-9 h-9 rounded-xl bg-[#DBEAFE] text-[#1D4ED8] flex items-center justify-center font-black text-xs flex-shrink-0 border border-[#BFDBFE]">
+                                {{ strtoupper(substr($ang->Nama_Mahasiswa, 0, 1)) }}
+                            </div>
+                        @endif
                         <div class="min-w-0 flex-grow">
                             <span class="font-bold text-[#0F172A] text-xs block truncate leading-snug">{{ $ang->Nama_Mahasiswa }}</span>
                             <span class="text-[10px] text-[#475569] font-mono block">{{ $ang->NIM }}</span>
