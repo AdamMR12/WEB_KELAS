@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Struktur Kelas & Pengurus â€” Memory Wall')
+@section('title', 'Struktur Kelas & Pengurus — Memory Wall')
 
 @section('content')
 <div class="space-y-6">
@@ -20,22 +20,27 @@
                 </div>
 
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
-                    Struktur Kelas &amp; Kepengurusan
+                    Struktur Kelas, Dosen Pengampu &amp; Kepengurusan
                 </h1>
                 <p class="text-sm text-indigo-100/90 leading-relaxed">
-                    Susunan pengurus aktif serta direktori lengkap anggota kelas{{ $activeKelas ? ' ' . $activeKelas->Nama_Kelas . ' (' . $activeKelas->Program_Studi . ')' : '' }}.
+                    Susunan dosen wali, dosen pengampu, pengurus aktif, serta direktori lengkap anggota kelas{{ $activeKelas ? ' ' . $activeKelas->Nama_Kelas . ' (' . $activeKelas->Program_Studi . ')' : '' }}.
                 </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                @if($isAdmin)
+            @if($isAdmin)
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button type="button"
+                            onclick="openCreateDosenModal()"
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm shadow-sm transition cursor-pointer">
+                        <span>+ Tambah Dosen Pengampu</span>
+                    </button>
                     <button type="button"
                             onclick="openCreateModal()"
-                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm shadow-sm transition">
+                            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-sm shadow-sm transition cursor-pointer">
                         <span>+ Tambah / Atur Pengurus</span>
                     </button>
-                @endif
-            </div>
+                </div>
+            @endif
         </div>
     </section>
 
@@ -73,7 +78,7 @@
             <input type="text"
                    name="q"
                    value="{{ $search }}"
-                   placeholder="Cari nama atau NIM..."
+                   placeholder="Cari nama, NIM, atau domisili..."
                    class="w-full md:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <button type="submit"
                     class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">
@@ -88,7 +93,140 @@
         </form>
     </section>
 
-    {{-- 3. BAGAN STRUKTUR KEPENGURUSAN INTI --}}
+    {{-- 3. DOSEN WALI & DOSEN PENGAMPU KELAS --}}
+    @php
+        $kelasDenganWali = $selectedKelasId
+            ? $daftarKelas->where('ID_Kelas', $selectedKelasId)->filter(fn ($k) => $k->dosen !== null)
+            : $daftarKelas->filter(fn ($k) => $k->dosen !== null);
+        $totalDosenTampil = $kelasDenganWali->count() + $daftarDosenKelas->count() + $daftarDosenJadwal->count();
+    @endphp
+    <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800">Dosen Wali &amp; Dosen Pengampu</h2>
+                <p class="text-xs text-slate-500">Pembimbing akademik / wali kelas dan daftar dosen pengampu mata kuliah</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold">
+                {{ $daftarDosenKelas->count() + $daftarDosenJadwal->count() }} Dosen Pengampu
+            </span>
+        </div>
+
+        {{-- Dosen Wali / Pengampu Utama Kelas --}}
+        @if($kelasDenganWali->isNotEmpty())
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($kelasDenganWali as $klsWali)
+                    @php
+                        $namaDosen = $klsWali->dosen->nama;
+                        $inisialDosen = collect(explode(' ', $namaDosen))->filter()->take(2)->map(fn ($p) => strtoupper(mb_substr($p, 0, 1)))->implode('');
+                    @endphp
+                    <div class="rounded-2xl border border-amber-300/80 bg-gradient-to-br from-amber-50/80 to-white p-5 flex items-center gap-4">
+                        <div class="h-14 w-14 rounded-2xl bg-amber-400 text-slate-900 font-bold text-base flex items-center justify-center shrink-0 shadow-xs">
+                            {{ $inisialDosen ?: 'D' }}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold uppercase tracking-wide mb-1">
+                                Dosen Wali &bull; {{ $klsWali->Nama_Kelas }}
+                            </span>
+                            <h3 class="font-bold text-slate-800 text-sm truncate">{{ $namaDosen }}</h3>
+                            <p class="text-xs text-slate-500 font-mono mt-0.5">
+                                {{ $klsWali->dosen->nip ? 'NIP: ' . $klsWali->dosen->nip : 'NIP belum diisi' }}
+                            </p>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- Daftar Dosen Pengampu --}}
+        @if($daftarDosenKelas->isNotEmpty() || $daftarDosenJadwal->isNotEmpty())
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @foreach($daftarDosenKelas as $kd)
+                    @php
+                        $dsn = $kd->dosen;
+                        $namaDsn = $dsn->nama ?? '-';
+                        $inisialDsn = collect(explode(' ', $namaDsn))->filter()->take(2)->map(fn ($p) => strtoupper(mb_substr($p, 0, 1)))->implode('');
+                    @endphp
+                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-4 flex flex-col justify-between gap-3 hover:shadow-sm transition">
+                        <div class="flex items-start gap-3">
+                            <div class="h-11 w-11 rounded-xl bg-indigo-600 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                                {{ $inisialDsn ?: 'D' }}
+                            </div>
+                            <div class="min-w-0">
+                                <span class="inline-block px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 text-[10px] font-bold uppercase tracking-wide mb-1">
+                                    {{ $kd->peran ?: 'Dosen Pengampu' }}{{ $kd->kelas ? ' • ' . $kd->kelas->Nama_Kelas : '' }}
+                                </span>
+                                <h3 class="font-bold text-slate-800 text-sm leading-snug">{{ $namaDsn }}</h3>
+                                @if($kd->mata_kuliah)
+                                    <p class="text-xs text-slate-600 mt-0.5">{{ $kd->mata_kuliah }}</p>
+                                @endif
+                                @if($dsn?->nip)
+                                    <p class="text-[11px] text-slate-400 font-mono mt-0.5">NIP: {{ $dsn->nip }}</p>
+                                @endif
+                            </div>
+                        </div>
+
+                        @if($isAdmin)
+                            <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                                <button type="button"
+                                        onclick="openEditDosenModal({{ $kd->id }}, '{{ addslashes($namaDsn) }}', '{{ addslashes($kd->kelas->Nama_Kelas ?? $kd->ID_Kelas) }}', '{{ addslashes($kd->peran ?? 'Dosen Pengampu') }}', '{{ addslashes($kd->mata_kuliah ?? '') }}', {{ $kd->kelas?->id_dosen === $kd->id_dosen ? 'true' : 'false' }})"
+                                        class="flex-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition cursor-pointer">
+                                    Edit
+                                </button>
+                                <form method="POST"
+                                      action="{{ route('struktur-kelas.dosen.destroy', $kd->id) }}"
+                                      onsubmit="return confirm('Hapus {{ addslashes($namaDsn) }} dari daftar dosen pengampu?')"
+                                      class="flex-1">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="w-full px-2.5 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-semibold transition cursor-pointer">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
+                    </div>
+                @endforeach
+
+                @foreach($daftarDosenJadwal as $jd)
+                    @php
+                        $namaJadwalDsn = $jd->dosen->nama;
+                        $inisialJadwalDsn = collect(explode(' ', $namaJadwalDsn))->filter()->take(2)->map(fn ($p) => strtoupper(mb_substr($p, 0, 1)))->implode('');
+                    @endphp
+                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 flex items-start gap-3">
+                        <div class="h-11 w-11 rounded-xl bg-slate-700 text-white font-bold text-sm flex items-center justify-center shrink-0">
+                            {{ $inisialJadwalDsn ?: 'D' }}
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold uppercase tracking-wide mb-1">
+                                Pengampu (Jadwal Kuliah)
+                            </span>
+                            <h3 class="font-bold text-slate-800 text-sm leading-snug">{{ $namaJadwalDsn }}</h3>
+                            @if($jd->mata_kuliah)
+                                <p class="text-xs text-slate-600 mt-0.5">{{ $jd->mata_kuliah }}</p>
+                            @endif
+                            @if($jd->dosen->nip)
+                                <p class="text-[11px] text-slate-400 font-mono mt-0.5">NIP: {{ $jd->dosen->nip }}</p>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @elseif($kelasDenganWali->isEmpty())
+            <div class="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center">
+                <p class="text-sm font-semibold text-slate-700">Belum Ada Data Dosen Pengampu Terdaftar</p>
+                <p class="mt-1 text-xs text-slate-500 max-w-md mx-auto">
+                    @if($isAdmin)
+                        Klik tombol <strong>+ Tambah Dosen Pengampu</strong> di atas atau atur Dosen Wali pada menu Profil Kelas.
+                    @else
+                        Data dosen wali dan dosen pengampu akan tampil setelah ditambahkan oleh Administrator.
+                    @endif
+                </p>
+            </div>
+        @endif
+    </section>
+
+    {{-- 4. BAGAN STRUKTUR KEPENGURUSAN INTI --}}
     <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
             <div>
@@ -126,8 +264,8 @@
                                 {{ $jabatan }}
                             </span>
 
-                            @if(!empty($mhs?->Foto))
-                                <img src="{{ asset('storage/' . $mhs->Foto) }}"
+                            @if($mhs?->foto_url)
+                                <img src="{{ $mhs->foto_url }}"
                                      alt="{{ $namaMhs }}"
                                      class="h-16 w-16 rounded-full object-cover ring-4 ring-white shadow-sm mb-3">
                             @else
@@ -138,7 +276,7 @@
 
                             <h3 class="font-bold text-slate-800 text-sm leading-snug">{{ $namaMhs }}</h3>
                             <p class="text-xs text-slate-500 mt-0.5">
-                                NIM {{ $pengurus->NIM }}{{ $kelasMhs ? ' â€¢ ' . $kelasMhs : '' }}
+                                NIM {{ $pengurus->NIM }}{{ $kelasMhs ? ' • ' . $kelasMhs : '' }}
                             </p>
                         </div>
 
@@ -164,7 +302,7 @@
                                 <div class="flex items-center justify-center gap-2 pt-1">
                                     <button type="button"
                                             onclick="openEditModal('{{ $pengurus->NIM }}', '{{ addslashes($namaMhs) }}', '{{ $pengurus->ID_Jabatan }}', '{{ addslashes($pengurus->No_WhatsApp ?? '') }}', '{{ addslashes($pengurus->Email ?? '') }}')"
-                                            class="flex-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition">
+                                            class="flex-1 px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-xs font-semibold transition cursor-pointer">
                                         Edit
                                     </button>
                                     <form method="POST"
@@ -174,7 +312,7 @@
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
-                                                class="w-full px-2.5 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-semibold transition">
+                                                class="w-full px-2.5 py-1.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-semibold transition cursor-pointer">
                                             Hapus
                                         </button>
                                     </form>
@@ -198,12 +336,12 @@
         @endif
     </section>
 
-    {{-- 4. DIREKTORI ANGGOTA / MAHASISWA KELAS --}}
+    {{-- 5. DIREKTORI ANGGOTA / MAHASISWA KELAS --}}
     <section class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
             <div>
                 <h2 class="text-lg font-bold text-slate-800">Direktori Anggota Kelas</h2>
-                <p class="text-xs text-slate-500">Daftar mahasiswa terdaftar beserta status kepengurusan</p>
+                <p class="text-xs text-slate-500">Daftar mahasiswa terdaftar beserta status kepengurusan, domisili, dan CV</p>
             </div>
             <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
                 {{ $daftarMahasiswa->count() }} Mahasiswa
@@ -219,6 +357,9 @@
                             <th class="py-3 px-4">NIM</th>
                             <th class="py-3 px-4">Kelas</th>
                             <th class="py-3 px-4">Peran / Jabatan</th>
+                            <th class="py-3 px-4">Alamat Domisili</th>
+                            <th class="py-3 px-4">CV</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-sm">
@@ -234,8 +375,8 @@
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="py-3.5 px-4">
                                     <div class="flex items-center gap-3">
-                                        @if(!empty($mhs->Foto))
-                                            <img src="{{ asset('storage/' . $mhs->Foto) }}"
+                                        @if($mhs->foto_url)
+                                            <img src="{{ $mhs->foto_url }}"
                                                  alt="{{ $mhs->Nama_Mahasiswa }}"
                                                  class="h-9 w-9 rounded-full object-cover shrink-0">
                                         @else
@@ -243,7 +384,9 @@
                                                 {{ $initials ?: '?' }}
                                             </div>
                                         @endif
-                                        <span class="font-semibold text-slate-800">{{ $mhs->Nama_Mahasiswa }}</span>
+                                        <a href="{{ route('mahasiswa.show', $mhs->NIM) }}" class="font-semibold text-slate-800 hover:text-indigo-600 transition">
+                                            {{ $mhs->Nama_Mahasiswa }}
+                                        </a>
                                     </div>
                                 </td>
                                 <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">{{ $mhs->NIM }}</td>
@@ -260,6 +403,22 @@
                                             Anggota Kelas
                                         </span>
                                     @endif
+                                </td>
+                                <td class="py-3.5 px-4 text-xs text-slate-600 max-w-[200px]">
+                                    {{ $mhs->Alamat_Domisili ? \Illuminate\Support\Str::limit($mhs->Alamat_Domisili, 50) : '—' }}
+                                </td>
+                                <td class="py-3.5 px-4 text-xs">
+                                    @if($mhs->cv_url)
+                                        <a href="{{ $mhs->cv_url }}" target="_blank" rel="noopener"
+                                           class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition">
+                                            Lihat CV
+                                        </a>
+                                    @else
+                                        <span class="text-slate-400">—</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 text-right">
+                                    <a href="{{ route('mahasiswa.show', $mhs->NIM) }}" class="text-xs font-semibold text-indigo-600 hover:underline">Detail</a>
                                 </td>
                             </tr>
                         @endforeach
@@ -278,7 +437,7 @@
 
 </div>
 
-{{-- MODAL TAMBAH / EDIT PENGURUS (KHUSUS ADMIN) --}}
+{{-- MODAL TAMBAH / EDIT PENGURUS & DOSEN (KHUSUS ADMIN) --}}
 @if($isAdmin)
     <div id="pengurusModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
@@ -346,6 +505,91 @@
         </div>
     </div>
 
+    <div id="dosenModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 id="dosenModalTitle" class="text-base font-bold text-slate-800">Tambah Dosen Pengampu</h3>
+                <button type="button" onclick="closeDosenModal()" class="text-slate-400 hover:text-slate-600 text-lg leading-none">&times;</button>
+            </div>
+
+            <form id="dosenForm" method="POST" action="{{ route('struktur-kelas.dosen.store') }}" class="p-6 space-y-4">
+                @csrf
+                <input type="hidden" id="dosenFormMethod" name="_method" value="POST" disabled>
+
+                <div id="dosenCreateFields" class="space-y-4">
+                    <div>
+                        <label for="inputDosenKelas" class="block text-xs font-semibold text-slate-700 mb-1">Kelas</label>
+                        <select id="inputDosenKelas" name="ID_Kelas" required
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            @foreach($daftarKelas as $kls)
+                                <option value="{{ $kls->ID_Kelas }}" {{ ($selectedKelasId ?? $activeKelas?->ID_Kelas) === $kls->ID_Kelas ? 'selected' : '' }}>
+                                    {{ $kls->Nama_Kelas }} ({{ $kls->Program_Studi }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="inputDosenSelect" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Dosen Terdaftar</label>
+                        <select id="inputDosenSelect" name="id_dosen"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">-- Pilih dari Master Dosen / Isi Baru di Bawah --</option>
+                            @foreach($masterDosen as $md)
+                                <option value="{{ $md->id_dosen }}">{{ $md->nama }}{{ $md->nip ? ' (' . $md->nip . ')' : '' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="inputNamaDosenBaru" class="block text-xs font-semibold text-slate-700 mb-1">Atau Nama Dosen Baru</label>
+                            <input type="text" id="inputNamaDosenBaru" name="nama_dosen" placeholder="Ibu/Bapak Dosen..."
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="inputNipDosenBaru" class="block text-xs font-semibold text-slate-700 mb-1">NIP (Opsional)</label>
+                            <input type="text" id="inputNipDosenBaru" name="nip_dosen" placeholder="NIP dosen"
+                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dosenReadonlyWrapper" class="hidden">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Dosen &amp; Kelas</label>
+                    <div id="readonlyDosenLabel" class="px-3.5 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-medium"></div>
+                </div>
+
+                <div>
+                    <label for="inputPeranDosen" class="block text-xs font-semibold text-slate-700 mb-1">Peran di Struktur Kelas</label>
+                    <input type="text" id="inputPeranDosen" name="peran" placeholder="Contoh: Dosen Pengampu / Dosen Wali"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="inputMkDosen" class="block text-xs font-semibold text-slate-700 mb-1">Mata Kuliah yang Diampu (Opsional)</label>
+                    <input type="text" id="inputMkDosen" name="mata_kuliah" placeholder="Contoh: Pemrograman Web"
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="inputSetAsWali" name="set_as_wali" value="1" class="rounded border-slate-300">
+                    <span>Jadikan sebagai Dosen Wali / Pengampu Utama kelas ini</span>
+                </label>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeDosenModal()"
+                            class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                        Batal
+                    </button>
+                    <button type="submit"
+                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                        Simpan Dosen
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         function openCreateModal() {
             const modal = document.getElementById('pengurusModal');
@@ -395,6 +639,66 @@
 
         function closePengurusModal() {
             const modal = document.getElementById('pengurusModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openCreateDosenModal() {
+            const modal = document.getElementById('dosenModal');
+            const form = document.getElementById('dosenForm');
+            const methodInput = document.getElementById('dosenFormMethod');
+
+            document.getElementById('dosenModalTitle').textContent = 'Tambah Dosen Pengampu';
+            form.action = "{{ route('struktur-kelas.dosen.store') }}";
+            methodInput.disabled = true;
+            methodInput.value = 'POST';
+
+            document.getElementById('dosenCreateFields').classList.remove('hidden');
+            document.getElementById('inputDosenKelas').disabled = false;
+            document.getElementById('inputDosenSelect').disabled = false;
+            document.getElementById('inputDosenSelect').value = '';
+            document.getElementById('inputNamaDosenBaru').disabled = false;
+            document.getElementById('inputNamaDosenBaru').value = '';
+            document.getElementById('inputNipDosenBaru').disabled = false;
+            document.getElementById('inputNipDosenBaru').value = '';
+            document.getElementById('dosenReadonlyWrapper').classList.add('hidden');
+
+            document.getElementById('inputPeranDosen').value = 'Dosen Pengampu';
+            document.getElementById('inputMkDosen').value = '';
+            document.getElementById('inputSetAsWali').checked = false;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function openEditDosenModal(id, namaDosen, namaKelas, peran, mk, isWali) {
+            const modal = document.getElementById('dosenModal');
+            const form = document.getElementById('dosenForm');
+            const methodInput = document.getElementById('dosenFormMethod');
+
+            document.getElementById('dosenModalTitle').textContent = 'Edit Dosen Pengampu';
+            form.action = "{{ url('/struktur-kelas/dosen') }}/" + encodeURIComponent(id);
+            methodInput.disabled = false;
+            methodInput.value = 'PUT';
+
+            document.getElementById('dosenCreateFields').classList.add('hidden');
+            document.getElementById('inputDosenKelas').disabled = true;
+            document.getElementById('inputDosenSelect').disabled = true;
+            document.getElementById('inputNamaDosenBaru').disabled = true;
+            document.getElementById('inputNipDosenBaru').disabled = true;
+            document.getElementById('dosenReadonlyWrapper').classList.remove('hidden');
+            document.getElementById('readonlyDosenLabel').textContent = namaDosen + ' (' + namaKelas + ')';
+
+            document.getElementById('inputPeranDosen').value = peran || 'Dosen Pengampu';
+            document.getElementById('inputMkDosen').value = mk || '';
+            document.getElementById('inputSetAsWali').checked = Boolean(isWali);
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDosenModal() {
+            const modal = document.getElementById('dosenModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }

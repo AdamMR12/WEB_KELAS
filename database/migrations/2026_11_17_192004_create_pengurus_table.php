@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pengurus', function (Blueprint $table) {
-            $table->string('NIM', 15)->primary();
+            $table->unsignedInteger('NIM')->primary();
             $table->unsignedInteger('ID_Jabatan');
             $table->string('No_WhatsApp', 15)->nullable();
             $table->string('Email', 100)->nullable();

@@ -37,13 +37,15 @@ class ProfileUpdateRequest extends FormRequest
         }
 
         return [
-            'name'           => ['required', 'string', 'max:255'],
-            'phone'          => ['nullable', 'string', 'max:20'],
-            'nim'            => $nimRules,
-            'nama_mahasiswa' => ['required', 'string', 'max:100'],
-            'tanggal_lahir'  => ['required', 'date', 'before_or_equal:today'],
-            'id_kelas'       => ['required', 'string', 'max:10', 'exists:kelas,ID_Kelas'],
-            'foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'name'            => ['required', 'string', 'max:255'],
+            'phone'           => ['nullable', 'string', 'max:20'],
+            'nim'             => $nimRules,
+            'nama_mahasiswa'  => ['required', 'string', 'max:100'],
+            'tanggal_lahir'   => ['required', 'date', 'before_or_equal:today'],
+            'alamat_domisili' => ['nullable', 'string', 'max:500'],
+            'id_kelas'        => ['required', 'string', 'max:10', 'exists:kelas,ID_Kelas'],
+            'foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'cv'              => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
         ];
     }
 
@@ -53,16 +55,20 @@ class ProfileUpdateRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nim.required'            => 'NIM wajib diisi.',
-            'nim.unique'              => 'NIM ini sudah terdaftar pada data mahasiswa lain.',
-            'nama_mahasiswa.required' => 'Nama lengkap mahasiswa wajib diisi.',
-            'tanggal_lahir.required'  => 'Tanggal lahir wajib diisi.',
+            'nim.required'                  => 'NIM wajib diisi.',
+            'nim.unique'                    => 'NIM ini sudah terdaftar pada data mahasiswa lain.',
+            'nama_mahasiswa.required'       => 'Nama lengkap mahasiswa wajib diisi.',
+            'tanggal_lahir.required'        => 'Tanggal lahir wajib diisi.',
             'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
-            'id_kelas.required'       => 'Kelas wajib dipilih.',
-            'id_kelas.exists'         => 'Kelas yang dipilih tidak valid.',
-            'foto.image'              => 'File foto harus berupa gambar.',
-            'foto.mimes'              => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
-            'foto.max'                => 'Ukuran foto maksimal 2 MB.',
+            'alamat_domisili.max'           => 'Alamat domisili maksimal 500 karakter.',
+            'id_kelas.required'             => 'Kelas wajib dipilih.',
+            'id_kelas.exists'               => 'Kelas yang dipilih tidak valid.',
+            'foto.image'                    => 'File foto harus berupa gambar.',
+            'foto.mimes'                    => 'Format foto harus JPG, JPEG, PNG, atau WEBP.',
+            'foto.max'                      => 'Ukuran foto maksimal 2 MB.',
+            'cv.file'                       => 'File CV tidak valid.',
+            'cv.mimes'                      => 'Format CV harus PDF, DOC, atau DOCX.',
+            'cv.max'                        => 'Ukuran file CV maksimal 5 MB.',
         ];
     }
 }

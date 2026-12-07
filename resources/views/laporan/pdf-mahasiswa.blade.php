@@ -40,12 +40,14 @@
     <table>
         <thead>
             <tr>
-                <th style="width: 32px;">No</th>
-                <th style="width: 95px;">NIM</th>
+                <th style="width: 30px;">No</th>
+                <th style="width: 85px;">NIM</th>
                 <th>Nama Mahasiswa</th>
-                <th style="width: 90px;">Kelas</th>
-                <th style="width: 125px;">Jabatan</th>
-                <th style="width: 115px;">No. WhatsApp</th>
+                <th style="width: 75px;">Kelas</th>
+                <th style="width: 100px;">Jabatan</th>
+                <th>Alamat Domisili</th>
+                <th style="width: 65px;">CV</th>
+                <th style="width: 95px;">No. WhatsApp</th>
             </tr>
         </thead>
         <tbody>
@@ -56,11 +58,13 @@
                     <td>{{ $mhs->Nama_Mahasiswa }}</td>
                     <td>{{ $mhs->kelas->Nama_Kelas ?? $mhs->ID_Kelas }}</td>
                     <td>{{ $mhs->pengurus?->jabatan?->Nama_Jabatan ?? 'Anggota' }}</td>
+                    <td>{{ $mhs->Alamat_Domisili ?? '-' }}</td>
+                    <td>{{ $mhs->CV ? 'Tersedia' : '-' }}</td>
                     <td>{{ $mhs->pengurus->No_WhatsApp ?? '-' }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center;">Tidak ada data mahasiswa.</td>
+                    <td colspan="8" style="text-align: center;">Tidak ada data mahasiswa.</td>
                 </tr>
             @endforelse
         </tbody>

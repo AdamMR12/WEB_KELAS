@@ -34,11 +34,12 @@
         <thead>
             <tr>
                 <th style="width: 35px;">No</th>
-                <th style="width: 85px;">ID Kelas</th>
+                <th style="width: 80px;">ID Kelas</th>
                 <th>Nama Kelas</th>
                 <th>Program Studi</th>
-                <th style="width: 80px;">Angkatan</th>
-                <th style="width: 110px;">Jumlah Mahasiswa</th>
+                <th>Dosen Wali / Pengampu</th>
+                <th style="width: 75px;">Angkatan</th>
+                <th style="width: 105px;">Jumlah Mahasiswa</th>
             </tr>
         </thead>
         <tbody>
@@ -48,12 +49,13 @@
                     <td>{{ $kls->ID_Kelas }}</td>
                     <td>{{ $kls->Nama_Kelas }}</td>
                     <td>{{ $kls->Program_Studi }}</td>
+                    <td>{{ $kls->dosen?->nama ?? '-' }}</td>
                     <td>{{ $kls->Angkatan }}</td>
                     <td>{{ $kls->mahasiswa_count }} Mahasiswa</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" style="text-align: center;">Belum ada data profil kelas.</td>
+                    <td colspan="7" style="text-align: center;">Belum ada data profil kelas.</td>
                 </tr>
             @endforelse
         </tbody>

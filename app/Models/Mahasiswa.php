@@ -21,7 +21,9 @@ class Mahasiswa extends Model
         'NIM',
         'Nama_Mahasiswa',
         'Tanggal_Lahir',
+        'Alamat_Domisili',
         'Foto',
+        'CV',
         'ID_Kelas',
         'user_id',
     ];
@@ -56,5 +58,18 @@ class Mahasiswa extends Model
         }
 
         return Storage::disk('public')->url($this->Foto);
+    }
+
+    public function getCvUrlAttribute(): ?string
+    {
+        if (empty($this->CV)) {
+            return null;
+        }
+
+        if (str_starts_with($this->CV, 'http://') || str_starts_with($this->CV, 'https://')) {
+            return $this->CV;
+        }
+
+        return Storage::disk('public')->url($this->CV);
     }
 }

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('nim', 15)->nullable()->unique()->after('id');
+            $table->unsignedInteger('nim')->nullable()->unique()->after('id');
         });
 
         Schema::create('admins', function (Blueprint $table) {

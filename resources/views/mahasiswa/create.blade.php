@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Mahasiswa â€” Memory Wall')
+@section('title', 'Tambah Mahasiswa — Memory Wall')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -11,7 +11,7 @@
             <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Tambah Mahasiswa</span>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">Tambah Data Mahasiswa</h1>
-        <p class="text-sm text-indigo-100/90 mt-1">Daftarkan anggota kelas baru beserta foto dan peran kepengurusan (opsional).</p>
+        <p class="text-sm text-indigo-100/90 mt-1">Daftarkan anggota kelas baru beserta domisili, CV, foto, dan peran kepengurusan (opsional).</p>
     </section>
 
     @if($errors->any())
@@ -50,18 +50,42 @@
                 </div>
             </div>
 
-            <div>
-                <label for="Nama_Mahasiswa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Mahasiswa <span class="text-red-500">*</span></label>
-                <input type="text" id="Nama_Mahasiswa" name="Nama_Mahasiswa" value="{{ old('Nama_Mahasiswa') }}" required maxlength="100"
-                       placeholder="Masukkan nama lengkap mahasiswa"
-                       class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="Nama_Mahasiswa" class="block text-xs font-semibold text-slate-700 mb-1.5">Nama Lengkap Mahasiswa <span class="text-red-500">*</span></label>
+                    <input type="text" id="Nama_Mahasiswa" name="Nama_Mahasiswa" value="{{ old('Nama_Mahasiswa') }}" required maxlength="100"
+                           placeholder="Masukkan nama lengkap mahasiswa"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="Tanggal_Lahir" class="block text-xs font-semibold text-slate-700 mb-1.5">Tanggal Lahir (Opsional)</label>
+                    <input type="date" id="Tanggal_Lahir" name="Tanggal_Lahir" value="{{ old('Tanggal_Lahir') }}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
             </div>
 
             <div>
-                <label for="Foto" class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Profil (Opsional)</label>
-                <input type="file" id="Foto" name="Foto" accept="image/jpeg,image/png,image/webp"
-                       class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                <p class="text-[11px] text-slate-400 mt-1">Format JPG, PNG, atau WebP maksimal 2 MB.</p>
+                <label for="Alamat_Domisili" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Domisili (Opsional)</label>
+                <textarea id="Alamat_Domisili" name="Alamat_Domisili" rows="2" maxlength="500"
+                          placeholder="Contoh: Jl. Brigjen Katamso No. 12, Subang"
+                          class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">{{ old('Alamat_Domisili') }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="Foto" class="block text-xs font-semibold text-slate-700 mb-1.5">Foto Profil (Opsional)</label>
+                    <input type="file" id="Foto" name="Foto" accept="image/jpeg,image/png,image/webp"
+                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <p class="text-[11px] text-slate-400 mt-1">Format JPG, PNG, atau WebP maksimal 2 MB.</p>
+                </div>
+
+                <div>
+                    <label for="CV" class="block text-xs font-semibold text-slate-700 mb-1.5">Upload CV (Opsional)</label>
+                    <input type="file" id="CV" name="CV" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                           class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                    <p class="text-[11px] text-slate-400 mt-1">Format PDF, DOC, atau DOCX maksimal 5 MB.</p>
+                </div>
             </div>
 
             <div class="pt-4 border-t border-slate-100 space-y-4">

@@ -21,7 +21,8 @@ class MahasiswaController extends Controller
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('NIM', 'like', "%{$search}%")
-                      ->orWhere('Nama_Mahasiswa', 'like', "%{$search}%");
+                        ->orWhere('Nama_Mahasiswa', 'like', "%{$search}%")
+                        ->orWhere('Alamat_Domisili', 'like', "%{$search}%");
                 });
             })
             ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))
@@ -58,32 +59,47 @@ class MahasiswaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'NIM'            => ['required', 'string', 'max:15', 'unique:mahasiswa,NIM'],
-            'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
-            'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
-            'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:15'],
-            'Email'          => ['nullable', 'email', 'max:100'],
+            'NIM'             => ['required', 'string', 'max:15', 'unique:mahasiswa,NIM'],
+            'Nama_Mahasiswa'  => ['required', 'string', 'max:100'],
+            'Tanggal_Lahir'   => ['nullable', 'date', 'before_or_equal:today'],
+            'Alamat_Domisili' => ['nullable', 'string', 'max:500'],
+            'ID_Kelas'        => ['required', 'string', 'exists:kelas,ID_Kelas'],
+            'Foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'CV'              => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'ID_Jabatan'      => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
+            'No_WhatsApp'     => ['nullable', 'string', 'max:15'],
+            'Email'           => ['nullable', 'email', 'max:100'],
         ], [
             'NIM.unique'        => 'NIM mahasiswa sudah terdaftar.',
             'ID_Kelas.required' => 'Kelas wajib dipilih.',
             'Foto.image'        => 'File foto harus berupa gambar (JPG, PNG, WebP).',
+            'CV.mimes'          => 'File CV harus berformat PDF, DOC, atau DOCX.',
+            'CV.max'            => 'Ukuran file CV maksimal 5 MB.',
         ]);
 
-        $fotoPath = null;
-        if ($request->hasFile('Foto')) {
-            $fotoPath = $request->file('Foto')->store('mahasiswa', 'public');
-        }
+        $fotoPath = $request->hasFile('Foto')
+            ? $request->file('Foto')->store('mahasiswa', 'public')
+            : null;
+
+        $cvPath = $request->hasFile('CV')
+            ? $request->file('CV')->store('mahasiswa/cv', 'public')
+            : null;
+
+        $alamat = isset($validated['Alamat_Domisili']) && trim((string) $validated['Alamat_Domisili']) !== ''
+            ? trim((string) $validated['Alamat_Domisili'])
+            : null;
 
         $mahasiswa = Mahasiswa::create([
-            'NIM'            => $validated['NIM'],
-            'Nama_Mahasiswa' => $validated['Nama_Mahasiswa'],
-            'ID_Kelas'       => $validated['ID_Kelas'],
-            'Foto'           => $fotoPath,
+            'NIM'             => $validated['NIM'],
+            'Nama_Mahasiswa'  => $validated['Nama_Mahasiswa'],
+            'Tanggal_Lahir'   => $validated['Tanggal_Lahir'] ?? null,
+            'Alamat_Domisili' => $alamat,
+            'ID_Kelas'        => $validated['ID_Kelas'],
+            'Foto'            => $fotoPath,
+            'CV'              => $cvPath,
         ]);
 
-        if (!empty($validated['ID_Jabatan'])) {
+        if (! empty($validated['ID_Jabatan'])) {
             Pengurus::updateOrCreate(
                 ['NIM' => $mahasiswa->NIM],
                 [
@@ -101,7 +117,7 @@ class MahasiswaController extends Controller
 
     public function show(Mahasiswa $mahasiswa)
     {
-        $mahasiswa->load(['kelas', 'pengurus.jabatan']);
+        $mahasiswa->load(['kelas.dosen', 'pengurus.jabatan']);
 
         return view('mahasiswa.show', [
             'mahasiswa' => $mahasiswa,
@@ -123,29 +139,51 @@ class MahasiswaController extends Controller
     public function update(Request $request, Mahasiswa $mahasiswa)
     {
         $validated = $request->validate([
-            'Nama_Mahasiswa' => ['required', 'string', 'max:100'],
-            'ID_Kelas'       => ['required', 'string', 'exists:kelas,ID_Kelas'],
-            'Foto'           => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'ID_Jabatan'     => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
-            'No_WhatsApp'    => ['nullable', 'string', 'max:15'],
-            'Email'          => ['nullable', 'email', 'max:100'],
+            'Nama_Mahasiswa'  => ['required', 'string', 'max:100'],
+            'Tanggal_Lahir'   => ['nullable', 'date', 'before_or_equal:today'],
+            'Alamat_Domisili' => ['nullable', 'string', 'max:500'],
+            'ID_Kelas'        => ['required', 'string', 'exists:kelas,ID_Kelas'],
+            'Foto'            => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'CV'              => ['nullable', 'file', 'mimes:pdf,doc,docx', 'max:5120'],
+            'remove_cv'       => ['nullable', 'boolean'],
+            'ID_Jabatan'      => ['nullable', 'integer', 'exists:jabatan,ID_Jabatan'],
+            'No_WhatsApp'     => ['nullable', 'string', 'max:15'],
+            'Email'           => ['nullable', 'email', 'max:100'],
+        ], [
+            'CV.mimes' => 'File CV harus berformat PDF, DOC, atau DOCX.',
+            'CV.max'   => 'Ukuran file CV maksimal 5 MB.',
         ]);
 
         $fotoPath = $mahasiswa->Foto;
         if ($request->hasFile('Foto')) {
-            if ($fotoPath && Storage::disk('public')->exists($fotoPath)) {
-                Storage::disk('public')->delete($fotoPath);
-            }
+            $this->deleteLocalFile($fotoPath);
             $fotoPath = $request->file('Foto')->store('mahasiswa', 'public');
         }
 
+        $cvPath = $mahasiswa->CV;
+        if ($request->boolean('remove_cv')) {
+            $this->deleteLocalFile($cvPath);
+            $cvPath = null;
+        }
+        if ($request->hasFile('CV')) {
+            $this->deleteLocalFile($cvPath);
+            $cvPath = $request->file('CV')->store('mahasiswa/cv', 'public');
+        }
+
+        $alamat = isset($validated['Alamat_Domisili']) && trim((string) $validated['Alamat_Domisili']) !== ''
+            ? trim((string) $validated['Alamat_Domisili'])
+            : null;
+
         $mahasiswa->update([
-            'Nama_Mahasiswa' => $validated['Nama_Mahasiswa'],
-            'ID_Kelas'       => $validated['ID_Kelas'],
-            'Foto'           => $fotoPath,
+            'Nama_Mahasiswa'  => $validated['Nama_Mahasiswa'],
+            'Tanggal_Lahir'   => $validated['Tanggal_Lahir'] ?? null,
+            'Alamat_Domisili' => $alamat,
+            'ID_Kelas'        => $validated['ID_Kelas'],
+            'Foto'            => $fotoPath,
+            'CV'              => $cvPath,
         ]);
 
-        if (!empty($validated['ID_Jabatan'])) {
+        if (! empty($validated['ID_Jabatan'])) {
             Pengurus::updateOrCreate(
                 ['NIM' => $mahasiswa->NIM],
                 [
@@ -165,14 +203,28 @@ class MahasiswaController extends Controller
 
     public function destroy(Mahasiswa $mahasiswa)
     {
-        if ($mahasiswa->Foto && Storage::disk('public')->exists($mahasiswa->Foto)) {
-            Storage::disk('public')->delete($mahasiswa->Foto);
-        }
+        $this->deleteLocalFile($mahasiswa->Foto);
+        $this->deleteLocalFile($mahasiswa->CV);
 
         $mahasiswa->delete();
 
         return redirect()
             ->route('mahasiswa.index')
             ->with('success', 'Data mahasiswa berhasil dihapus.');
+    }
+
+    private function deleteLocalFile(?string $path): void
+    {
+        if (empty($path)) {
+            return;
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return;
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->delete($path);
+        }
     }
 }

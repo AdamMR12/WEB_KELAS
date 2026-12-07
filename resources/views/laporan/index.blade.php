@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Generate Laporan â€” Memory Wall')
+@section('title', 'Generate Laporan — Memory Wall')
 
 @section('content')
 <div class="space-y-6">
@@ -111,7 +111,7 @@
         <div class="mb-4 flex items-center justify-between">
             <div>
                 <h2 class="text-base font-bold text-slate-800">
-                    Pratinjau Laporan â€” {{ $jenis === 'kelas' ? 'Profil Kelas' : 'Data Mahasiswa' }}
+                    Pratinjau Laporan — {{ $jenis === 'kelas' ? 'Profil Kelas' : 'Data Mahasiswa' }}
                 </h2>
                 <p class="text-xs text-slate-500">Dicetak pada {{ now()->format('d M Y, H:i') }} WIB</p>
             </div>
@@ -126,6 +126,7 @@
                             <th class="py-3 px-4">ID Kelas</th>
                             <th class="py-3 px-4">Nama Kelas</th>
                             <th class="py-3 px-4">Program Studi</th>
+                            <th class="py-3 px-4">Dosen Wali / Pengampu</th>
                             <th class="py-3 px-4">Angkatan</th>
                             <th class="py-3 px-4 text-right">Jumlah Mahasiswa</th>
                         </tr>
@@ -137,12 +138,13 @@
                                 <td class="py-3 px-4 font-mono text-xs text-slate-700">{{ $kls->ID_Kelas }}</td>
                                 <td class="py-3 px-4 font-semibold text-slate-800">{{ $kls->Nama_Kelas }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ $kls->Program_Studi }}</td>
+                                <td class="py-3 px-4 text-xs text-slate-700">{{ $kls->dosen?->nama ?? '—' }}</td>
                                 <td class="py-3 px-4 text-xs text-slate-600">{{ $kls->Angkatan }}</td>
                                 <td class="py-3 px-4 text-right font-bold text-indigo-600">{{ $kls->mahasiswa_count }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-xs text-slate-500">Belum ada data profil kelas.</td>
+                                <td colspan="7" class="py-8 text-center text-xs text-slate-500">Belum ada data profil kelas.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -158,6 +160,8 @@
                             <th class="py-3 px-4">Nama Mahasiswa</th>
                             <th class="py-3 px-4">Kelas</th>
                             <th class="py-3 px-4">Jabatan</th>
+                            <th class="py-3 px-4">Alamat Domisili</th>
+                            <th class="py-3 px-4">CV</th>
                             <th class="py-3 px-4">No. WhatsApp</th>
                         </tr>
                     </thead>
@@ -171,11 +175,21 @@
                                 <td class="py-3 px-4 text-xs font-medium text-indigo-700">
                                     {{ $mhs->pengurus?->jabatan?->Nama_Jabatan ?? 'Anggota' }}
                                 </td>
-                                <td class="py-3 px-4 text-xs text-slate-500">{{ $mhs->pengurus->No_WhatsApp ?? 'â€”' }}</td>
+                                <td class="py-3 px-4 text-xs text-slate-600 max-w-[180px]">
+                                    {{ $mhs->Alamat_Domisili ? \Illuminate\Support\Str::limit($mhs->Alamat_Domisili, 45) : '—' }}
+                                </td>
+                                <td class="py-3 px-4 text-xs">
+                                    @if($mhs->cv_url)
+                                        <a href="{{ $mhs->cv_url }}" target="_blank" rel="noopener" class="text-emerald-700 font-semibold hover:underline">Tersedia</a>
+                                    @else
+                                        <span class="text-slate-400">Belum ada</span>
+                                    @endif
+                                </td>
+                                <td class="py-3 px-4 text-xs text-slate-500">{{ $mhs->pengurus->No_WhatsApp ?? '—' }}</td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-8 text-center text-xs text-slate-500">Tidak ada data mahasiswa sesuai filter.</td>
+                                <td colspan="8" class="py-8 text-center text-xs text-slate-500">Tidak ada data mahasiswa sesuai filter.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -15,7 +15,7 @@ class LaporanController extends Controller
         $kelasId   = $request->query('kelas');
         $jabatanId = $request->query('jabatan');
 
-        $daftarKelas   = Kelas::withCount('mahasiswa')->orderBy('Nama_Kelas')->get();
+        $daftarKelas   = Kelas::with(['dosen', 'kelasDosen.dosen'])->withCount('mahasiswa')->orderBy('Nama_Kelas')->get();
         $daftarJabatan = Jabatan::orderBy('ID_Jabatan')->get();
 
         $dataMahasiswa = Mahasiswa::with(['kelas', 'pengurus.jabatan'])
@@ -107,7 +107,7 @@ class LaporanController extends Controller
     public function kelasPdf()
     {
         $daftarKelas = Kelas::withCount('mahasiswa')
-            ->with(['mahasiswa.pengurus.jabatan'])
+            ->with(['dosen', 'kelasDosen.dosen', 'mahasiswa.pengurus.jabatan'])
             ->orderByDesc('Angkatan')
             ->orderBy('Nama_Kelas')
             ->get();

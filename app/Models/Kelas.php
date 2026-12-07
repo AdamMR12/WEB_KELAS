@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Jadwal\Dosen;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Kelas extends Model
@@ -20,10 +23,28 @@ class Kelas extends Model
         'Nama_Kelas',
         'Program_Studi',
         'Angkatan',
+        'id_dosen',
     ];
 
     public function mahasiswa(): HasMany
     {
         return $this->hasMany(Mahasiswa::class, 'ID_Kelas', 'ID_Kelas');
+    }
+
+    public function dosen(): BelongsTo
+    {
+        return $this->belongsTo(Dosen::class, 'id_dosen', 'id_dosen');
+    }
+
+    public function dosenPengampu(): BelongsToMany
+    {
+        return $this->belongsToMany(Dosen::class, 'kelas_dosen', 'ID_Kelas', 'id_dosen')
+            ->withPivot(['id', 'peran', 'mata_kuliah'])
+            ->withTimestamps();
+    }
+
+    public function kelasDosen(): HasMany
+    {
+        return $this->hasMany(KelasDosen::class, 'ID_Kelas', 'ID_Kelas');
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Data Mahasiswa â€” Memory Wall')
+@section('title', 'Data Mahasiswa — Memory Wall')
 
 @section('content')
 <div class="space-y-6">
@@ -14,7 +14,7 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Data Mahasiswa</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Data Mahasiswa</h1>
-                <p class="text-sm text-indigo-100/90">Daftar, cari, filter, dan kelola data anggota kelas beserta jabatan kepengurusan.</p>
+                <p class="text-sm text-indigo-100/90">Daftar, cari, filter, dan kelola data anggota kelas beserta domisili, CV, dan jabatan kepengurusan.</p>
             </div>
 
             @if($isAdmin)
@@ -30,7 +30,7 @@
     <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
         <form method="GET" action="{{ route('mahasiswa.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
             <div class="lg:col-span-5">
-                <input type="text" name="q" value="{{ $search }}" placeholder="Cari berdasarkan NIM atau nama mahasiswa..."
+                <input type="text" name="q" value="{{ $search }}" placeholder="Cari NIM, nama mahasiswa, atau alamat domisili..."
                        class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
             <div class="lg:col-span-3">
@@ -86,6 +86,8 @@
                             <th class="py-3 px-4">NIM</th>
                             <th class="py-3 px-4">Kelas</th>
                             <th class="py-3 px-4">Jabatan</th>
+                            <th class="py-3 px-4">Alamat Domisili</th>
+                            <th class="py-3 px-4">CV</th>
                             <th class="py-3 px-4">Kontak</th>
                             <th class="py-3 px-4 text-right">Aksi</th>
                         </tr>
@@ -98,8 +100,8 @@
                             <tr class="hover:bg-slate-50/80 transition">
                                 <td class="py-3 px-4">
                                     <div class="flex items-center gap-3">
-                                        @if($mhs->Foto)
-                                            <img src="{{ asset('storage/' . $mhs->Foto) }}" alt="{{ $mhs->Nama_Mahasiswa }}"
+                                        @if($mhs->foto_url)
+                                            <img src="{{ $mhs->foto_url }}" alt="{{ $mhs->Nama_Mahasiswa }}"
                                                  class="w-9 h-9 rounded-xl object-cover border border-slate-200 shrink-0">
                                         @else
                                             <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 font-bold text-xs flex items-center justify-center shrink-0">
@@ -122,8 +124,21 @@
                                         <span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600">Anggota</span>
                                     @endif
                                 </td>
+                                <td class="py-3 px-4 text-xs text-slate-600 max-w-[180px]">
+                                    {{ $mhs->Alamat_Domisili ? \Illuminate\Support\Str::limit($mhs->Alamat_Domisili, 45) : '—' }}
+                                </td>
+                                <td class="py-3 px-4 text-xs">
+                                    @if($mhs->cv_url)
+                                        <a href="{{ $mhs->cv_url }}" target="_blank" rel="noopener"
+                                           class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold transition">
+                                            Lihat CV
+                                        </a>
+                                    @else
+                                        <span class="text-slate-400">—</span>
+                                    @endif
+                                </td>
                                 <td class="py-3 px-4 text-xs text-slate-500">
-                                    {{ $mhs->pengurus->No_WhatsApp ?? $mhs->pengurus->Email ?? 'â€”' }}
+                                    {{ $mhs->pengurus->No_WhatsApp ?? $mhs->pengurus->Email ?? '—' }}
                                 </td>
                                 <td class="py-3 px-4 text-right">
                                     <div class="inline-flex items-center gap-1.5">

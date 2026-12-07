@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Jabatan;
+use App\Models\Jadwal\Dosen;
+use App\Models\Jadwal\JadwalMk;
 use App\Models\Kelas;
+use App\Models\KelasDosen;
 use App\Models\Mahasiswa;
 use App\Models\Pengurus;
 use Illuminate\Http\Request;
@@ -12,7 +15,7 @@ use Illuminate\Support\Facades\Schema;
 class StrukturKelasController extends Controller
 {
     /**
-     * Menampilkan halaman Struktur Kelas & Kepengurusan (untuk Admin & User).
+     * Menampilkan halaman Struktur Kelas, Dosen Pengampu & Kepengurusan (untuk Admin & User).
      */
     public function index(Request $request)
     {
@@ -20,7 +23,8 @@ class StrukturKelasController extends Controller
         $search          = trim((string) $request->query('q', ''));
 
         $daftarKelas = Schema::hasTable('kelas')
-            ? Kelas::withCount('mahasiswa')
+            ? Kelas::with(Schema::hasTable('dosen') ? ['dosen'] : [])
+                ->withCount('mahasiswa')
                 ->orderByDesc('Angkatan')
                 ->orderBy('Nama_Kelas')
                 ->get()
@@ -56,6 +60,33 @@ class StrukturKelasController extends Controller
                 ->values()
             : collect();
 
+        $daftarDosenKelas = (Schema::hasTable('kelas_dosen') && Schema::hasTable('dosen'))
+            ? KelasDosen::with(['kelas', 'dosen'])
+                ->when($selectedKelasId, fn ($q) => $q->where('ID_Kelas', $selectedKelasId))
+                ->get()
+                ->sortBy(fn ($item) => $item->dosen->nama ?? '')
+                ->values()
+            : collect();
+
+        $daftarDosenJadwal = collect();
+        if (Schema::hasTable('jadwal_mk') && Schema::hasTable('dosen')) {
+            $assignedDosenIds = $daftarDosenKelas->pluck('id_dosen')->unique()->all();
+
+            $daftarDosenJadwal = JadwalMk::with(['dosenPengampu', 'mataKuliah'])
+                ->get()
+                ->filter(fn ($j) => $j->dosenPengampu !== null && ! in_array($j->id_dosen, $assignedDosenIds, true))
+                ->groupBy('id_dosen')
+                ->map(function ($items) {
+                    $first = $items->first();
+                    return (object) [
+                        'dosen'       => $first->dosenPengampu,
+                        'mata_kuliah' => $items->pluck('mataKuliah.nama_mk')->filter()->unique()->implode(', '),
+                    ];
+                })
+                ->sortBy(fn ($item) => $item->dosen->nama ?? '')
+                ->values();
+        }
+
         $mahasiswaQuery = Schema::hasTable('mahasiswa')
             ? Mahasiswa::with(['kelas', 'pengurus.jabatan'])
                 ->orderBy('Nama_Mahasiswa')
@@ -68,7 +99,8 @@ class StrukturKelasController extends Controller
         if ($mahasiswaQuery && $search !== '') {
             $mahasiswaQuery->where(function ($q) use ($search) {
                 $q->where('Nama_Mahasiswa', 'like', "%{$search}%")
-                  ->orWhere('NIM', 'like', "%{$search}%");
+                    ->orWhere('NIM', 'like', "%{$search}%")
+                    ->orWhere('Alamat_Domisili', 'like', "%{$search}%");
             });
         }
 
@@ -83,6 +115,10 @@ class StrukturKelasController extends Controller
             ? Mahasiswa::with('kelas')->orderBy('Nama_Mahasiswa')->get()
             : collect();
 
+        $masterDosen = ($isAdmin && Schema::hasTable('dosen'))
+            ? Dosen::orderBy('nama')->get()
+            : collect();
+
         return view('struktur-kelas.index', [
             'isAdmin'           => $isAdmin,
             'daftarKelas'       => $daftarKelas,
@@ -90,9 +126,12 @@ class StrukturKelasController extends Controller
             'selectedKelasId'   => $selectedKelasId,
             'search'            => $search,
             'daftarPengurus'    => $daftarPengurus,
+            'daftarDosenKelas'  => $daftarDosenKelas,
+            'daftarDosenJadwal' => $daftarDosenJadwal,
             'daftarMahasiswa'   => $daftarMahasiswa,
             'daftarJabatan'     => $daftarJabatan,
             'kandidatMahasiswa' => $kandidatMahasiswa,
+            'masterDosen'       => $masterDosen,
         ]);
     }
 
@@ -163,5 +202,107 @@ class StrukturKelasController extends Controller
         return redirect()
             ->route('struktur-kelas.index')
             ->with('success', 'Mahasiswa telah dihapus dari daftar pengurus.');
+    }
+
+    /**
+     * Menambahkan dosen pengampu ke struktur kelas (khusus Admin).
+     */
+    public function storeDosen(Request $request)
+    {
+        $validated = $request->validate([
+            'ID_Kelas'    => ['required', 'string', 'exists:kelas,ID_Kelas'],
+            'id_dosen'    => ['nullable', 'integer', 'exists:dosen,id_dosen'],
+            'nama_dosen'  => ['nullable', 'string', 'max:100'],
+            'nip_dosen'   => ['nullable', 'string', 'max:30'],
+            'peran'       => ['nullable', 'string', 'max:100'],
+            'mata_kuliah' => ['nullable', 'string', 'max:100'],
+            'set_as_wali' => ['nullable', 'boolean'],
+        ], [
+            'ID_Kelas.required' => 'Kelas wajib dipilih.',
+            'ID_Kelas.exists'   => 'Kelas yang dipilih tidak valid.',
+        ]);
+
+        $namaBaru = trim((string) ($validated['nama_dosen'] ?? ''));
+        $nipBaru  = trim((string) ($validated['nip_dosen'] ?? ''));
+
+        if ($namaBaru !== '') {
+            $dosen = Dosen::firstOrCreate(
+                ['nama' => $namaBaru],
+                ['nip' => $nipBaru !== '' ? $nipBaru : null]
+            );
+            if ($nipBaru !== '' && empty($dosen->nip)) {
+                $dosen->update(['nip' => $nipBaru]);
+            }
+            $dosenId = (int) $dosen->id_dosen;
+        } elseif (! empty($validated['id_dosen'])) {
+            $dosenId = (int) $validated['id_dosen'];
+        } else {
+            return back()
+                ->withErrors(['id_dosen' => 'Pilih dosen dari daftar atau masukkan nama dosen baru.'])
+                ->withInput();
+        }
+
+        $peran = trim((string) ($validated['peran'] ?? ''));
+        $mk    = trim((string) ($validated['mata_kuliah'] ?? ''));
+
+        KelasDosen::updateOrCreate(
+            [
+                'ID_Kelas' => $validated['ID_Kelas'],
+                'id_dosen' => $dosenId,
+            ],
+            [
+                'peran'       => $peran !== '' ? $peran : 'Dosen Pengampu',
+                'mata_kuliah' => $mk !== '' ? $mk : null,
+            ]
+        );
+
+        if ($request->boolean('set_as_wali')) {
+            Kelas::where('ID_Kelas', $validated['ID_Kelas'])->update(['id_dosen' => $dosenId]);
+        }
+
+        return redirect()
+            ->route('struktur-kelas.index', ['kelas' => $validated['ID_Kelas']])
+            ->with('success', 'Dosen pengampu kelas berhasil disimpan.');
+    }
+
+    /**
+     * Memperbarui peran/mata kuliah dosen pengampu pada struktur kelas (khusus Admin).
+     */
+    public function updateDosen(Request $request, KelasDosen $kelasDosen)
+    {
+        $validated = $request->validate([
+            'peran'       => ['nullable', 'string', 'max:100'],
+            'mata_kuliah' => ['nullable', 'string', 'max:100'],
+            'set_as_wali' => ['nullable', 'boolean'],
+        ]);
+
+        $peran = trim((string) ($validated['peran'] ?? ''));
+        $mk    = trim((string) ($validated['mata_kuliah'] ?? ''));
+
+        $kelasDosen->update([
+            'peran'       => $peran !== '' ? $peran : 'Dosen Pengampu',
+            'mata_kuliah' => $mk !== '' ? $mk : null,
+        ]);
+
+        if ($request->boolean('set_as_wali')) {
+            Kelas::where('ID_Kelas', $kelasDosen->ID_Kelas)->update(['id_dosen' => $kelasDosen->id_dosen]);
+        }
+
+        return redirect()
+            ->route('struktur-kelas.index', ['kelas' => $kelasDosen->ID_Kelas])
+            ->with('success', 'Data dosen pengampu berhasil diperbarui.');
+    }
+
+    /**
+     * Menghapus dosen pengampu dari struktur kelas (khusus Admin).
+     */
+    public function destroyDosen(KelasDosen $kelasDosen)
+    {
+        $kelasId = $kelasDosen->ID_Kelas;
+        $kelasDosen->delete();
+
+        return redirect()
+            ->route('struktur-kelas.index', ['kelas' => $kelasId])
+            ->with('success', 'Dosen pengampu telah dihapus dari struktur kelas.');
     }
 }

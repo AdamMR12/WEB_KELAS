@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Kelas â€” Memory Wall')
+@section('title', 'Profil Kelas — Memory Wall')
 
 @section('content')
 <div class="space-y-6">
@@ -14,7 +14,7 @@
                     <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Profil Kelas</span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Profil &amp; Data Kelas</h1>
-                <p class="text-sm text-indigo-100/90">Identitas program studi, angkatan, dan jumlah mahasiswa terdaftar.</p>
+                <p class="text-sm text-indigo-100/90">Identitas program studi, dosen pengampu/wali, angkatan, dan jumlah mahasiswa terdaftar.</p>
             </div>
 
             @if($isAdmin)
@@ -30,7 +30,7 @@
     <section class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <p class="text-xs text-slate-500">Menampilkan <strong class="text-slate-700">{{ $daftarKelas->count() }}</strong> profil kelas terdaftar.</p>
         <form method="GET" action="{{ route('kelas.index') }}" class="flex items-center gap-2 w-full sm:w-auto">
-            <input type="text" name="q" value="{{ $search }}" placeholder="Cari kode, nama kelas, prodi..."
+            <input type="text" name="q" value="{{ $search }}" placeholder="Cari kode, nama kelas, prodi, dosen..."
                    class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <button type="submit" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition">Cari</button>
             @if($search !== '')
@@ -59,9 +59,17 @@
                             <p class="text-sm text-slate-500 mt-0.5">{{ $kelas->Program_Studi }}</p>
                         </div>
 
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Total Mahasiswa</span>
-                            <span class="font-bold text-slate-800">{{ $kelas->mahasiswa_count }} Mahasiswa</span>
+                        <div class="pt-3 border-t border-slate-100 space-y-2 text-xs">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-slate-500 shrink-0">Dosen Wali / Pengampu</span>
+                                <span class="font-semibold text-slate-800 text-right truncate">
+                                    {{ $kelas->dosen?->nama ?? 'Belum ditetapkan' }}
+                                </span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-500">Total Mahasiswa</span>
+                                <span class="font-bold text-slate-800">{{ $kelas->mahasiswa_count }} Mahasiswa</span>
+                            </div>
                         </div>
                     </div>
 
