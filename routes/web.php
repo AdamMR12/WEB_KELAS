@@ -116,10 +116,14 @@ Route::middleware(['auth', 'verified', 'level:1'])->group(function () {
     // CRUD Data Mahasiswa (Kelompok 4)
     Route::resource('mahasiswa', MahasiswaController::class)->except(['index', 'show']);
 
-    // Atur Jabatan Pengurus (Kelompok 4)
+    // Atur Jabatan Pengurus & Dosen Pengampu (Kelompok 4)
     Route::post('/struktur-kelas/pengurus', [StrukturKelasController::class, 'storePengurus'])->name('struktur-kelas.pengurus.store');
     Route::put('/struktur-kelas/pengurus/{nim}', [StrukturKelasController::class, 'updatePengurus'])->name('struktur-kelas.pengurus.update');
     Route::delete('/struktur-kelas/pengurus/{nim}', [StrukturKelasController::class, 'destroyPengurus'])->name('struktur-kelas.pengurus.destroy');
+
+    Route::post('/struktur-kelas/dosen', [StrukturKelasController::class, 'storeDosen'])->name('struktur-kelas.dosen.store');
+    Route::put('/struktur-kelas/dosen/{kelasDosen}', [StrukturKelasController::class, 'updateDosen'])->name('struktur-kelas.dosen.update');
+    Route::delete('/struktur-kelas/dosen/{kelasDosen}', [StrukturKelasController::class, 'destroyDosen'])->name('struktur-kelas.dosen.destroy');
 });
 
 Route::middleware(['auth', 'verified', 'level:2'])->group(function () {
@@ -134,6 +138,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile/foto', [ProfileController::class, 'destroyPhoto'])->name('profile.photo.destroy');
+    Route::delete('/profile/cv', [ProfileController::class, 'destroyCv'])->name('profile.cv.destroy');
 
     // Playlist Spotify Mingguan di Dashboard
     Route::post('/spotify-playlist', [SpotifyPlaylistController::class, 'store'])->name('spotify.store');

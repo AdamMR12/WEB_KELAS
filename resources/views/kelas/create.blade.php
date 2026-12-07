@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Profil Kelas â€” Memory Wall')
+@section('title', 'Tambah Profil Kelas — Memory Wall')
 
 @section('content')
 <div class="max-w-2xl mx-auto space-y-6">
@@ -11,7 +11,7 @@
             <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-white font-medium">Tambah Kelas</span>
         </div>
         <h1 class="text-2xl font-bold tracking-tight">Tambah Profil Kelas Baru</h1>
-        <p class="text-sm text-indigo-100/90 mt-1">Lengkapi identitas kode kelas, nama kelas, program studi, dan tahun angkatan.</p>
+        <p class="text-sm text-indigo-100/90 mt-1">Lengkapi identitas kode kelas, nama kelas, program studi, dosen pengampu/wali, dan tahun angkatan.</p>
     </section>
 
     @if($errors->any())
@@ -45,8 +45,8 @@
 
             <div>
                 <label for="Program_Studi" class="block text-xs font-semibold text-slate-700 mb-1.5">Program Studi <span class="text-red-500">*</span></label>
-                <input type="text" id="Program_Studi" name="Program_Studi" value="{{ old('Program_Studi', 'D3 Sistem Informasi') }}" required maxlength="100"
-                       placeholder="Contoh: D3 Sistem Informasi"
+                <input type="text" id="Program_Studi" name="Program_Studi" value="{{ old('Program_Studi', 'D-III Sistem Informasi') }}" required maxlength="100"
+                       placeholder="Contoh: D-III Sistem Informasi"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
 
@@ -54,6 +54,38 @@
                 <label for="Angkatan" class="block text-xs font-semibold text-slate-700 mb-1.5">Tahun Angkatan <span class="text-red-500">*</span></label>
                 <input type="number" id="Angkatan" name="Angkatan" value="{{ old('Angkatan', date('Y')) }}" required min="2000" max="{{ date('Y') + 2 }}"
                        class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Dosen Wali / Pengampu Utama (Opsional)</p>
+
+                <div>
+                    <label for="id_dosen" class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Dosen dari Daftar</label>
+                    <select id="id_dosen" name="id_dosen"
+                            class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">-- Belum Ditetapkan / Pilih Dosen --</option>
+                        @foreach($daftarDosen as $dsn)
+                            <option value="{{ $dsn->id_dosen }}" {{ old('id_dosen') == $dsn->id_dosen ? 'selected' : '' }}>
+                                {{ $dsn->nama }}{{ $dsn->nip ? ' (NIP: ' . $dsn->nip . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="nama_dosen_baru" class="block text-xs font-semibold text-slate-700 mb-1.5">Atau Ketik Nama Dosen Baru</label>
+                        <input type="text" id="nama_dosen_baru" name="nama_dosen_baru" value="{{ old('nama_dosen_baru') }}" maxlength="100"
+                               placeholder="Contoh: Ibu Sari Dewi, M.Kom."
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div>
+                        <label for="nip_dosen_baru" class="block text-xs font-semibold text-slate-700 mb-1.5">NIP Dosen Baru (Opsional)</label>
+                        <input type="text" id="nip_dosen_baru" name="nip_dosen_baru" value="{{ old('nip_dosen_baru') }}" maxlength="30"
+                               placeholder="Opsional"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
             </div>
 
             <div class="pt-3 flex items-center justify-end gap-3 border-t border-slate-100">

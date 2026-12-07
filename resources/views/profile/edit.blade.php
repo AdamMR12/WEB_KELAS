@@ -123,9 +123,29 @@
                     </div>
 
                     <div class="md:col-span-2">
+                        <label for="alamat_domisili" class="block text-sm font-medium text-gray-700 mb-1">Alamat Domisili (opsional)</label>
+                        <textarea id="alamat_domisili" name="alamat_domisili" rows="2" maxlength="500"
+                                  placeholder="Contoh: Jl. Brigjen Katamso No. 12, Subang"
+                                  class="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]/40 focus:border-[#1D4ED8]">{{ old('alamat_domisili', $mahasiswa?->Alamat_Domisili) }}</textarea>
+                    </div>
+
+                    <div>
                         <label for="foto" class="block text-sm font-medium text-gray-700 mb-1">Foto Profil (opsional, maks. 2 MB)</label>
                         <input type="file" id="foto" name="foto" accept="image/jpeg,image/png,image/webp"
                                class="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-medium file:bg-[#DBEAFE] file:text-[#1E3A8A] hover:file:bg-[#BFDBFE]">
+                    </div>
+
+                    <div>
+                        <label for="cv" class="block text-sm font-medium text-gray-700 mb-1">Upload CV (opsional, PDF/DOC/DOCX maks. 5 MB)</label>
+                        @if($mahasiswa?->cv_url)
+                            <div class="mb-2 text-xs">
+                                <a href="{{ $mahasiswa->cv_url }}" target="_blank" rel="noopener" class="text-emerald-700 font-semibold hover:underline">
+                                    Lihat / Unduh CV Saat Ini &rarr;
+                                </a>
+                            </div>
+                        @endif
+                        <input type="file" id="cv" name="cv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                               class="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-medium file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100">
                     </div>
                 </div>
             </div>
@@ -142,15 +162,30 @@
             </div>
         </form>
 
-        @if($mahasiswa?->Foto)
-            <form method="POST" action="{{ route('profile.photo.destroy') }}" class="mt-4 pt-4 border-t flex justify-end">
-                @csrf
-                @method('DELETE')
-                <button type="submit" onclick="return confirm('Hapus foto profil saat ini?')"
-                        class="text-xs text-red-600 hover:text-red-700 hover:underline cursor-pointer">
-                    Hapus Foto Profil
-                </button>
-            </form>
+        @if($mahasiswa?->Foto || $mahasiswa?->CV)
+            <div class="mt-4 pt-4 border-t flex flex-wrap justify-end gap-4">
+                @if($mahasiswa?->Foto)
+                    <form method="POST" action="{{ route('profile.photo.destroy') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" onclick="return confirm('Hapus foto profil saat ini?')"
+                                class="text-xs text-red-600 hover:text-red-700 hover:underline cursor-pointer">
+                            Hapus Foto Profil
+                        </button>
+                    </form>
+                @endif
+
+                @if($mahasiswa?->CV)
+                    <form method="POST" action="{{ route('profile.cv.destroy') }}">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" onclick="return confirm('Hapus file CV saat ini?')"
+                                class="text-xs text-red-600 hover:text-red-700 hover:underline cursor-pointer">
+                            Hapus File CV
+                        </button>
+                    </form>
+                @endif
+            </div>
         @endif
     </div>
 </div>

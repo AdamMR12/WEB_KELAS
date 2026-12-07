@@ -22,6 +22,7 @@ class ProfileMahasiswaTest extends TestCase
             'database/migrations/2026_11_17_192003_create_mahasiswa_table.php',
             'database/migrations/2026_11_17_192004_create_pengurus_table.php',
             'database/migrations/2026_11_29_000001_add_user_id_to_mahasiswa_table.php',
+            'database/migrations/2026_12_04_000001_add_cv_and_alamat_domisili_to_mahasiswa_table.php',
         ];
 
         foreach ($migrations as $migration) {
@@ -203,5 +204,40 @@ class ProfileMahasiswaTest extends TestCase
 
         Storage::disk('public')->assertMissing($oldPath);
         Storage::disk('public')->assertExists($freshUser->mahasiswa->Foto);
+    }
+
+    public function test_user_can_save_alamat_domisili_and_upload_then_delete_cv(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create(['level' => User::LEVEL_USER]);
+        $cvFile = UploadedFile::fake()->create('cv-budi.pdf', 200, 'application/pdf');
+
+        $this->actingAs($user)
+            ->put(route('profile.update'), [
+                'name'            => 'Budi CV',
+                'phone'           => '081234567899',
+                'nim'             => '10112050',
+                'nama_mahasiswa'  => 'Budi CV',
+                'tanggal_lahir'   => '2006-05-14',
+                'alamat_domisili' => 'Jl. Veteran No. 10, Subang',
+                'id_kelas'        => 'K001',
+                'cv'              => $cvFile,
+            ])
+            ->assertRedirect(route('profile.edit'));
+
+        $mahasiswa = $user->fresh('mahasiswa')->mahasiswa;
+        $this->assertSame('Jl. Veteran No. 10, Subang', $mahasiswa->Alamat_Domisili);
+        $this->assertNotNull($mahasiswa->CV);
+        Storage::disk('public')->assertExists($mahasiswa->CV);
+
+        $cvPath = $mahasiswa->CV;
+
+        $this->actingAs($user)
+            ->delete(route('profile.cv.destroy'))
+            ->assertRedirect(route('profile.edit'));
+
+        $this->assertNull($mahasiswa->fresh()->CV);
+        Storage::disk('public')->assertMissing($cvPath);
     }
 }
