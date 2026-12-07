@@ -82,7 +82,7 @@
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
                     <div class="max-w-xl">
                         <p class="text-xs font-semibold text-[#DBEAFE] mb-1">
-                            Tahun Angkatan <span class="font-mono">{{ $activeKelas->Angkatan }}</span> &bull; Kode Kelas: <span class="font-mono">{{ $activeKelas->ID_Kelas }}</span>
+                            Tahun Angkatan <span class="font-mono">{{ $activeKelas->Angkatan }}</span>
                         </p>
                         <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                             {{ $activeKelas->Nama_Kelas }}
@@ -140,8 +140,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 text-xs sm:text-sm">
                     <dl class="divide-y divide-slate-100">
                         <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
-                            <dt class="font-bold text-[#475569]">Kode / Nama Kelas</dt>
-                            <dd class="font-extrabold text-[#0F172A] sm:text-right">{{ $activeKelas->Nama_Kelas }} (<span class="font-mono">{{ $activeKelas->ID_Kelas }}</span>)</dd>
+                            <dt class="font-bold text-[#475569]">Nama Kelas</dt>
+                            <dd class="font-extrabold text-[#0F172A] sm:text-right">{{ $activeKelas->Nama_Kelas }}</dd>
                         </div>
                         <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:justify-between gap-1">
                             <dt class="font-bold text-[#475569]">Program Studi</dt>
@@ -287,17 +287,10 @@
             <form action="{{ route('kelas.store') }}" method="POST" class="space-y-4">
                 @csrf
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label for="add-id-kelas" class="block text-xs font-bold text-[#0F172A] mb-1">ID Kelas (Opsional)</label>
-                        <input type="text" id="add-id-kelas" name="ID_Kelas" placeholder="Contoh: K002"
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-[#0F172A]">
-                    </div>
-                    <div>
-                        <label for="add-angkatan" class="block text-xs font-bold text-[#0F172A] mb-1">Angkatan</label>
-                        <input type="number" id="add-angkatan" name="Angkatan" value="{{ date('Y') }}" required
-                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-[#0F172A]">
-                    </div>
+                <div>
+                    <label for="add-angkatan" class="block text-xs font-bold text-[#0F172A] mb-1">Angkatan</label>
+                    <input type="number" id="add-angkatan" name="Angkatan" value="{{ date('Y') }}" required
+                           class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono text-[#0F172A]">
                 </div>
 
                 <div>
