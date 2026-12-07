@@ -8,7 +8,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,600;6..72,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -16,21 +16,19 @@
             theme: {
                 extend: {
                     fontFamily: {
+                        serif: ['"Newsreader"', 'Georgia', 'serif'],
                         sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
                     },
                     colors: {
                         brand: {
-                            50: '#EFF6FF',
-                            100: '#DBEAFE',
-                            200: '#BFDBFE',
-                            300: '#93C5FD',
-                            400: '#60A5FA',
-                            500: '#3B82F6',
-                            600: '#1D4ED8',
-                            700: '#1E40AF',
-                            800: '#1E3A8A',
-                            900: '#0F172A',
+                            50: '#F1F5F9',
+                            100: '#E2E8F0',
+                            200: '#CBD5E1',
+                            600: '#0F4C81',
+                            700: '#1E3A5F',
+                            800: '#162D4A',
+                            900: '#18181B',
                         }
                     }
                 }
@@ -54,7 +52,7 @@
             cursor: not-allowed;
         }
         :focus-visible {
-            outline: 2px solid #1D4ED8;
+            outline: 2px solid #1E3A5F;
             outline-offset: 2px;
         }
         .skip-link {
@@ -62,10 +60,10 @@
             top: -48px;
             left: 16px;
             z-index: 100;
-            background: #1D4ED8;
+            background: #1E3A5F;
             color: #FFFFFF;
             padding: 10px 16px;
-            border-radius: 0 0 12px 12px;
+            border-radius: 0 0 6px 6px;
             font-size: 13px;
             font-weight: 700;
             transition: top 0.15s ease;
@@ -93,7 +91,7 @@
         }
     </style>
 </head>
-<body class="bg-[#F8FAFC] text-[#0F172A] min-h-screen flex flex-col antialiased">
+<body class="bg-[#F6F4EF] text-[#18181B] min-h-screen flex flex-col antialiased">
     <a href="#main-content" class="skip-link no-print">Lewati ke konten utama</a>
 
     @auth
@@ -102,37 +100,37 @@
         </header>
     @endauth
 
-    <main id="main-content" tabindex="-1" class="flex-1 container mx-auto py-6 px-4 focus:outline-none">
+    <main id="main-content" tabindex="-1" class="flex-1 container mx-auto py-7 px-4 focus:outline-none">
         @if(session('success'))
-            <div role="status" class="mb-5 p-3.5 bg-[#DBEAFE] border border-[#BFDBFE] text-[#1E3A8A] rounded-2xl text-sm font-medium flex items-center justify-between gap-3 no-print">
-                <span class="flex items-center gap-2">
-                    <i class="fa-solid fa-circle-check text-[#1D4ED8] shrink-0" aria-hidden="true"></i>
+            <div role="status" class="mb-5 p-3.5 bg-white border border-[#1E3A5F]/30 border-l-4 border-l-[#1E3A5F] text-[#18181B] rounded-md text-sm font-medium flex items-center justify-between gap-3 no-print">
+                <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-check text-[#1E3A5F] shrink-0" aria-hidden="true"></i>
                     <span>{{ session('success') }}</span>
                 </span>
                 <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup notifikasi"
-                        class="min-w-[36px] min-h-[36px] rounded-xl text-[#1E3A8A] hover:bg-[#BFDBFE]/60 font-bold flex items-center justify-center shrink-0 transition-colors">
+                        class="min-w-[36px] min-h-[36px] rounded-md text-[#1E3A5F] hover:bg-[#EDEAE2] font-bold flex items-center justify-center shrink-0 transition-colors">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
         @endif
 
         @if(session('error'))
-            <div role="alert" class="mb-5 p-3.5 bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] rounded-2xl text-sm font-medium flex items-center justify-between gap-3 no-print">
-                <span class="flex items-center gap-2">
-                    <i class="fa-solid fa-circle-exclamation text-[#B45309] shrink-0" aria-hidden="true"></i>
+            <div role="alert" class="mb-5 p-3.5 bg-[#FFF7ED] border border-[#FED7AA] border-l-4 border-l-[#9A3412] text-[#9A3412] rounded-md text-sm font-medium flex items-center justify-between gap-3 no-print">
+                <span class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-exclamation text-[#9A3412] shrink-0" aria-hidden="true"></i>
                     <span>{{ session('error') }}</span>
                 </span>
                 <button type="button" onclick="this.parentElement.remove()" aria-label="Tutup peringatan"
-                        class="min-w-[36px] min-h-[36px] rounded-xl text-[#92400E] hover:bg-[#FDE68A]/70 font-bold flex items-center justify-center shrink-0 transition-colors">
+                        class="min-w-[36px] min-h-[36px] rounded-md text-[#9A3412] hover:bg-[#FED7AA]/50 font-bold flex items-center justify-center shrink-0 transition-colors">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
         @endif
 
         @if($errors->any())
-            <div role="alert" class="mb-5 p-4 bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] rounded-2xl text-xs sm:text-sm no-print">
+            <div role="alert" class="mb-5 p-4 bg-[#FFF7ED] border border-[#FED7AA] border-l-4 border-l-[#9A3412] text-[#9A3412] rounded-md text-xs sm:text-sm no-print">
                 <p class="font-bold mb-1 flex items-center gap-1.5">
-                    <i class="fa-solid fa-triangle-exclamation text-[#B45309]" aria-hidden="true"></i>
+                    <i class="fa-solid fa-triangle-exclamation text-[#9A3412]" aria-hidden="true"></i>
                     <span>Periksa kembali isian berikut:</span>
                 </p>
                 <ul class="list-disc list-inside space-y-0.5 ml-2">
@@ -147,8 +145,8 @@
     </main>
 
     @auth
-    <footer class="no-print border-t border-slate-200 bg-white mt-10">
-        <div class="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#475569]">
+    <footer class="no-print border-t border-[#DCD7CE] bg-white mt-12">
+        <div class="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#52525B]">
             <span>Web Kelas &bull; Sistem Informasi 2A &bull; Politeknik Negeri Subang</span>
             <span>Kelompok 4: Profil Kelas, Mahasiswa, Struktur, dan Laporan</span>
         </div>
