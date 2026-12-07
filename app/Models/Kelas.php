@@ -22,6 +22,11 @@ class Kelas extends Model
         'ID_Kelas',
         'Nama_Kelas',
         'Program_Studi',
+        'Jurusan',
+        'Institusi',
+        'Dosen_Wali',
+        'Mata_Kuliah',
+        'Deskripsi',
         'Angkatan',
         'id_dosen',
     ];

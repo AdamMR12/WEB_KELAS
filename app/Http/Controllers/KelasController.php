@@ -2,35 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Jadwal\Dosen;
-use App\Models\Jadwal\JadwalMk;
 use App\Models\Kelas;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
 
 class KelasController extends Controller
 {
     public function index(Request $request)
     {
+        $selectedId = $request->query('kelas');
         $search = trim((string) $request->query('q', ''));
 
-        $daftarKelas = Kelas::with(['dosen', 'dosenPengampu'])
-            ->withCount('mahasiswa')
+        $daftarKelas = Kelas::withCount('mahasiswa')
             ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('ID_Kelas', 'like', "%{$search}%")
-                        ->orWhere('Nama_Kelas', 'like', "%{$search}%")
-                        ->orWhere('Program_Studi', 'like', "%{$search}%")
-                        ->orWhere('Angkatan', 'like', "%{$search}%")
-                        ->orWhereHas('dosen', fn ($d) => $d->where('nama', 'like', "%{$search}%"));
-                });
+                $query->where('ID_Kelas', 'like', "%{$search}%")
+                      ->orWhere('Nama_Kelas', 'like', "%{$search}%")
+                      ->orWhere('Program_Studi', 'like', "%{$search}%")
+                      ->orWhere('Angkatan', 'like', "%{$search}%");
             })
             ->orderByDesc('Angkatan')
             ->orderBy('Nama_Kelas')
             ->get();
 
+        $activeKelas = $selectedId
+            ? $daftarKelas->firstWhere('ID_Kelas', $selectedId)
+            : $daftarKelas->first();
+
         return view('kelas.index', [
             'daftarKelas' => $daftarKelas,
+            'activeKelas' => $activeKelas,
+            'hasProfile'  => $activeKelas !== null,
             'search'      => $search,
             'isAdmin'     => auth()->user()?->isAdmin() ?? false,
         ]);
@@ -38,109 +38,83 @@ class KelasController extends Controller
 
     public function create()
     {
-        $daftarDosen = Schema::hasTable('dosen')
-            ? Dosen::orderBy('nama')->get()
-            : collect();
-
-        return view('kelas.create', [
-            'daftarDosen' => $daftarDosen,
-        ]);
+        return view('kelas.create');
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'ID_Kelas'        => ['required', 'string', 'max:10', 'unique:kelas,ID_Kelas'],
-            'Nama_Kelas'      => ['required', 'string', 'max:50'],
-            'Program_Studi'   => ['required', 'string', 'max:100'],
-            'Angkatan'        => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 2)],
-            'id_dosen'        => ['nullable', 'integer', 'exists:dosen,id_dosen'],
-            'nama_dosen_baru' => ['nullable', 'string', 'max:100'],
-            'nip_dosen_baru'  => ['nullable', 'string', 'max:30'],
+            'ID_Kelas'      => ['nullable', 'string', 'max:10', 'unique:kelas,ID_Kelas'],
+            'Nama_Kelas'    => ['required', 'string', 'max:50'],
+            'Program_Studi' => ['required', 'string', 'max:100'],
+            'Jurusan'       => ['nullable', 'string', 'max:100'],
+            'Institusi'     => ['nullable', 'string', 'max:150'],
+            'Dosen_Wali'    => ['nullable', 'string', 'max:150'],
+            'Mata_Kuliah'   => ['nullable', 'string', 'max:150'],
+            'Deskripsi'     => ['nullable', 'string'],
+            'Angkatan'      => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 2)],
         ], [
-            'ID_Kelas.required' => 'Kode/ID Kelas wajib diisi.',
-            'ID_Kelas.unique'   => 'ID Kelas sudah terdaftar.',
+            'ID_Kelas.unique'       => 'ID Kelas sudah terdaftar.',
+            'Nama_Kelas.required'   => 'Nama kelas wajib diisi.',
+            'Program_Studi.required'=> 'Program studi wajib diisi.',
+            'Angkatan.required'     => 'Tahun angkatan wajib diisi.',
         ]);
 
-        $dosenId = $this->resolveDosenId($request, $validated['id_dosen'] ?? null);
+        if (empty($validated['ID_Kelas'])) {
+            $nextNumber = Kelas::count() + 1;
+            do {
+                $candidate = 'K' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+                $nextNumber++;
+            } while (Kelas::where('ID_Kelas', $candidate)->exists());
+            $validated['ID_Kelas'] = $candidate;
+        }
 
-        Kelas::create([
-            'ID_Kelas'      => $validated['ID_Kelas'],
-            'Nama_Kelas'    => $validated['Nama_Kelas'],
-            'Program_Studi' => $validated['Program_Studi'],
-            'Angkatan'      => $validated['Angkatan'],
-            'id_dosen'      => $dosenId,
-        ]);
+        $kelas = Kelas::create($validated);
 
         return redirect()
-            ->route('kelas.index')
-            ->with('success', 'Profil kelas berhasil ditambahkan.');
+            ->route('kelas.index', ['kelas' => $kelas->ID_Kelas])
+            ->with('success', 'Data profil kelas berhasil disimpan!');
     }
 
     public function show(Kelas $kela)
     {
-        $kela->load(['dosen', 'kelasDosen.dosen', 'mahasiswa.pengurus.jabatan']);
-
-        $jadwalDosen = collect();
-        if (Schema::hasTable('jadwal_mk') && Schema::hasTable('dosen')) {
-            $jadwalDosen = JadwalMk::with(['dosenPengampu', 'mataKuliah'])
-                ->get()
-                ->filter(fn ($j) => $j->dosenPengampu !== null)
-                ->groupBy('id_dosen')
-                ->map(function ($items) {
-                    $first = $items->first();
-                    return (object) [
-                        'dosen' => $first->dosenPengampu,
-                        'mata_kuliah' => $items->pluck('mataKuliah.nama_mk')->filter()->unique()->implode(', '),
-                    ];
-                })
-                ->values();
-        }
+        $kela->load(['mahasiswa.pengurus.jabatan']);
 
         return view('kelas.show', [
-            'kelas'       => $kela,
-            'jadwalDosen' => $jadwalDosen,
-            'isAdmin'     => auth()->user()?->isAdmin() ?? false,
+            'kelas'   => $kela,
+            'isAdmin' => auth()->user()?->isAdmin() ?? false,
         ]);
     }
 
     public function edit(Kelas $kela)
     {
-        $kela->load('dosen');
-
-        $daftarDosen = Schema::hasTable('dosen')
-            ? Dosen::orderBy('nama')->get()
-            : collect();
-
         return view('kelas.edit', [
-            'kelas'       => $kela,
-            'daftarDosen' => $daftarDosen,
+            'kelas' => $kela,
         ]);
     }
 
     public function update(Request $request, Kelas $kela)
     {
         $validated = $request->validate([
-            'Nama_Kelas'      => ['required', 'string', 'max:50'],
-            'Program_Studi'   => ['required', 'string', 'max:100'],
-            'Angkatan'        => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 2)],
-            'id_dosen'        => ['nullable', 'integer', 'exists:dosen,id_dosen'],
-            'nama_dosen_baru' => ['nullable', 'string', 'max:100'],
-            'nip_dosen_baru'  => ['nullable', 'string', 'max:30'],
+            'Nama_Kelas'    => ['required', 'string', 'max:50'],
+            'Program_Studi' => ['required', 'string', 'max:100'],
+            'Jurusan'       => ['nullable', 'string', 'max:100'],
+            'Institusi'     => ['nullable', 'string', 'max:150'],
+            'Dosen_Wali'    => ['nullable', 'string', 'max:150'],
+            'Mata_Kuliah'   => ['nullable', 'string', 'max:150'],
+            'Deskripsi'     => ['nullable', 'string'],
+            'Angkatan'      => ['required', 'integer', 'min:2000', 'max:' . (date('Y') + 2)],
+        ], [
+            'Nama_Kelas.required'    => 'Nama kelas wajib diisi.',
+            'Program_Studi.required' => 'Program studi wajib diisi.',
+            'Angkatan.required'      => 'Tahun angkatan wajib diisi.',
         ]);
 
-        $dosenId = $this->resolveDosenId($request, $validated['id_dosen'] ?? null);
-
-        $kela->update([
-            'Nama_Kelas'    => $validated['Nama_Kelas'],
-            'Program_Studi' => $validated['Program_Studi'],
-            'Angkatan'      => $validated['Angkatan'],
-            'id_dosen'      => $dosenId,
-        ]);
+        $kela->update($validated);
 
         return redirect()
-            ->route('kelas.index')
-            ->with('success', 'Profil kelas berhasil diperbarui.');
+            ->route('kelas.index', ['kelas' => $kela->ID_Kelas])
+            ->with('success', 'Data profil kelas berhasil diperbarui!');
     }
 
     public function destroy(Kelas $kela)
@@ -150,26 +124,5 @@ class KelasController extends Controller
         return redirect()
             ->route('kelas.index')
             ->with('success', 'Profil kelas berhasil dihapus.');
-    }
-
-    private function resolveDosenId(Request $request, mixed $selectedId): ?int
-    {
-        $namaBaru = trim((string) $request->input('nama_dosen_baru', ''));
-
-        if ($namaBaru !== '' && Schema::hasTable('dosen')) {
-            $nipBaru = trim((string) $request->input('nip_dosen_baru', ''));
-            $dosen = Dosen::firstOrCreate(
-                ['nama' => $namaBaru],
-                ['nip' => $nipBaru !== '' ? $nipBaru : null]
-            );
-
-            if ($nipBaru !== '' && empty($dosen->nip)) {
-                $dosen->update(['nip' => $nipBaru]);
-            }
-
-            return (int) $dosen->id_dosen;
-        }
-
-        return $selectedId !== null && $selectedId !== '' ? (int) $selectedId : null;
     }
 }

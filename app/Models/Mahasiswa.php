@@ -20,10 +20,13 @@ class Mahasiswa extends Model
     protected $fillable = [
         'NIM',
         'Nama_Mahasiswa',
+        'Gender',
+        'Email',
+        'No_HP',
         'Tanggal_Lahir',
-        'Alamat_Domisili',
         'Foto',
         'CV',
+        'Alamat_Domisili',
         'ID_Kelas',
         'user_id',
     ];
