@@ -6,16 +6,13 @@
 <div class="max-w-7xl mx-auto space-y-6">
 
     {{-- Header Section (no-print) --}}
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 no-print">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 no-print">
         <div>
-            <div class="flex items-center space-x-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DBEAFE] text-[#0369A1] border border-[#BFDBFE]">
-                    Administrasi Laporan
-                </span>
-                <span class="text-xs text-[#475569]">Web Kelas • Kelompok 4</span>
-            </div>
-            <h1 class="text-xl sm:text-3xl font-black text-[#0F172A] mt-1 tracking-tight">
-                Generate &amp; Ekspor Laporan
+            <p class="text-xs font-bold text-[#0369A1]">
+                Administrasi Laporan &bull; Kelompok 4
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#0F172A] mt-1 tracking-tight">
+                Generate dan Ekspor Laporan
             </h1>
             <p class="text-xs sm:text-sm text-[#475569] mt-0.5">
                 Cetak pratinjau dokumen resmi dan unduh arsip data kelas dalam format PDF atau Excel
@@ -25,28 +22,28 @@
         @if($dataFound)
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
             <button type="button" onclick="window.print()"
-                    class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:ring-offset-2 text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-print"></i>
+                    class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-[#1E40AF] text-white text-xs font-bold transition-colors inline-flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-print" aria-hidden="true"></i>
                 <span>Cetak Dokumen</span>
             </button>
 
             @if($jenis === 'profil')
-                <a href="{{ route('laporan-kelas.kelas.pdf') }}" target="_blank"
-                   class="px-4 py-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-file-pdf"></i>
+                <a href="{{ route('laporan-kelas.kelas.pdf') }}" target="_blank" rel="noopener noreferrer"
+                   class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-bold transition-colors inline-flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
                     <span>Export PDF</span>
                 </a>
             @else
-                <a href="{{ route('laporan-kelas.mahasiswa.pdf', ['kelas' => $kelasId, 'jabatan' => $jabatanId]) }}" target="_blank"
-                   class="px-4 py-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center space-x-2">
-                    <i class="fa-solid fa-file-pdf"></i>
+                <a href="{{ route('laporan-kelas.mahasiswa.pdf', ['kelas' => $kelasId, 'jabatan' => $jabatanId]) }}" target="_blank" rel="noopener noreferrer"
+                   class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#B45309] hover:bg-[#92400E] text-white text-xs font-bold transition-colors inline-flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
                     <span>Export PDF</span>
                 </a>
             @endif
 
             <a href="{{ route('laporan-kelas.mahasiswa.excel', ['jenis' => $jenis, 'kelas' => $kelasId, 'jabatan' => $jabatanId]) }}"
-               class="px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-extrabold shadow-sm transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-file-excel"></i>
+               class="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white text-xs font-bold transition-colors inline-flex items-center justify-center space-x-2">
+                <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
                 <span>Export Excel</span>
             </a>
         </div>
@@ -54,25 +51,25 @@
     </div>
 
     {{-- Filter Form Card (no-print) --}}
-    <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 no-print">
         <form action="{{ route('laporan-kelas.index') }}" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3 sm:gap-4 items-end">
             <div>
-                <label class="block text-xs font-black uppercase text-[#0F172A] tracking-wider mb-1.5">
+                <label for="laporan-jenis" class="block text-xs font-bold uppercase text-[#0F172A] tracking-wider mb-1.5">
                     Jenis Laporan
                 </label>
-                <select name="jenis" onchange="this.form.submit()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] font-bold bg-[#F8FAFC]">
-                    <option value="mahasiswa" {{ $jenis === 'mahasiswa' ? 'selected' : '' }}>Data Mahasiswa &amp; Pengurus</option>
+                <select id="laporan-jenis" name="jenis" onchange="this.form.submit()"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-[#F8FAFC] text-[#0F172A]">
+                    <option value="mahasiswa" {{ $jenis === 'mahasiswa' ? 'selected' : '' }}>Data Mahasiswa dan Pengurus</option>
                     <option value="profil" {{ $jenis === 'profil' ? 'selected' : '' }}>Profil Resmi Kelas</option>
                 </select>
             </div>
 
             <div>
-                <label class="block text-xs font-black uppercase text-[#0F172A] tracking-wider mb-1.5">
+                <label for="laporan-kelas" class="block text-xs font-bold uppercase text-[#0F172A] tracking-wider mb-1.5">
                     Filter Kelas
                 </label>
-                <select name="kelas" onchange="this.form.submit()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] font-semibold bg-[#F8FAFC]">
+                <select id="laporan-kelas" name="kelas" onchange="this.form.submit()"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-[#F8FAFC] text-[#0F172A]">
                     <option value="">Semua Kelas</option>
                     @foreach($daftarKelas as $kls)
                         <option value="{{ $kls->ID_Kelas }}" {{ $kelasId == $kls->ID_Kelas ? 'selected' : '' }}>
@@ -83,11 +80,11 @@
             </div>
 
             <div>
-                <label class="block text-xs font-black uppercase text-[#0F172A] tracking-wider mb-1.5">
+                <label for="laporan-jabatan" class="block text-xs font-bold uppercase text-[#0F172A] tracking-wider mb-1.5">
                     Filter Jabatan
                 </label>
-                <select name="jabatan" {{ $jenis === 'profil' ? 'disabled' : '' }} onchange="this.form.submit()"
-                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:border-[#1D4ED8] font-semibold bg-[#F8FAFC] disabled:bg-slate-100 disabled:text-slate-400">
+                <select id="laporan-jabatan" name="jabatan" {{ $jenis === 'profil' ? 'disabled' : '' }} onchange="this.form.submit()"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold bg-[#F8FAFC] text-[#0F172A] disabled:bg-slate-100 disabled:text-[#475569]">
                     <option value="semua" {{ $jabatanId === 'semua' ? 'selected' : '' }}>Semua Mahasiswa</option>
                     <option value="pengurus" {{ $jabatanId === 'pengurus' ? 'selected' : '' }}>Hanya Pengurus Inti</option>
                     @foreach($daftarJabatan as $jab)
@@ -101,7 +98,7 @@
 
             <div>
                 <button type="submit"
-                        class="w-full py-2.5 px-5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-extrabold text-xs shadow-sm transition">
+                        class="w-full min-h-[44px] py-2.5 px-5 rounded-xl bg-[#0369A1] hover:bg-[#075985] text-white font-bold text-xs transition-colors">
                     Terapkan Filter Laporan
                 </button>
             </div>
@@ -110,35 +107,35 @@
 
     {{-- KOP SURAT RESMI CETAK (Hanya Muncul Saat Print) --}}
     <div class="hidden print:block mb-8 border-b-2 border-[#0F172A] pb-4 text-center">
-        <h2 class="text-xl font-black uppercase tracking-wider text-[#0F172A]">POLITEKNIK NEGERI SUBANG</h2>
+        <h2 class="text-xl font-extrabold uppercase tracking-wider text-[#0F172A]">POLITEKNIK NEGERI SUBANG</h2>
         <h3 class="text-sm font-bold uppercase tracking-wide text-[#0F172A]">JURUSAN TEKNOLOGI INFORMASI DAN KOMPUTER</h3>
-        <p class="text-xs text-[#475569] mt-0.5">Program Studi D-III Sistem Informasi • {{ $activeKelas->Nama_Kelas ?? 'Sistem Informasi 2A' }}</p>
+        <p class="text-xs text-[#475569] mt-0.5">Program Studi D-III Sistem Informasi &bull; {{ $activeKelas->Nama_Kelas ?? 'Sistem Informasi 2A' }}</p>
         <p class="text-xs font-bold italic mt-2 uppercase border-t border-slate-300 pt-1">
-            {{ $jenis === 'profil' ? 'Dokumen Profil Kelas' : 'Laporan Daftar Mahasiswa & Struktur Kepengurusan' }}
+            {{ $jenis === 'profil' ? 'Dokumen Profil Kelas' : 'Laporan Daftar Mahasiswa dan Struktur Kepengurusan' }}
         </p>
     </div>
 
     {{-- PRATINJAU LAPORAN --}}
     @if(!$dataFound)
-        <div class="bg-[#FEF3C7] rounded-2xl sm:rounded-3xl border border-[#FDE68A] p-6 sm:p-12 text-center shadow-xs">
-            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white text-[#B45309] flex items-center justify-center text-xl sm:text-2xl mx-auto mb-3 shadow-xs">
-                <i class="fa-solid fa-file-circle-xmark"></i>
+        <div role="status" class="bg-[#FEF3C7] rounded-2xl border border-[#FDE68A] p-6 sm:p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-white text-[#B45309] flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-file-circle-xmark" aria-hidden="true"></i>
             </div>
-            <h3 class="text-base sm:text-lg font-black text-[#0F172A]">Tidak ada data untuk dilaporkan</h3>
-            <p class="text-xs text-[#B45309] mt-1 max-w-sm mx-auto">
-                Kriteria filter yang dipilih belum memiliki data di dalam basis data kelas.
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0F172A]">Tidak ada data untuk dilaporkan</h2>
+            <p class="text-xs sm:text-sm text-[#92400E] mt-1 max-w-md mx-auto">
+                Kriteria filter yang dipilih belum memiliki data di basis data kelas. Ubah filter atau tambahkan data kelas/mahasiswa terlebih dahulu.
             </p>
         </div>
     @else
-        <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-sm overflow-hidden p-4 sm:p-8">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden p-4 sm:p-7">
+            <div class="flex flex-wrap items-center justify-between pb-4 border-b border-slate-100 mb-5 gap-2">
                 <div>
-                    <span class="text-[10px] font-black uppercase tracking-widest text-[#0369A1]">Pratinjau Dokumen Cetak:</span>
-                    <h2 class="text-sm sm:text-lg font-black text-[#0F172A] mt-0.5 leading-snug">
-                        {{ $jenis === 'profil' ? 'Laporan Profil Kelas' : 'Laporan Daftar & Struktur Mahasiswa' }}
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#0369A1]">Pratinjau Dokumen Cetak</span>
+                    <h2 class="text-base sm:text-lg font-extrabold text-[#0F172A] mt-0.5 leading-snug">
+                        {{ $jenis === 'profil' ? 'Laporan Profil Kelas' : 'Laporan Daftar dan Struktur Mahasiswa' }}
                     </h2>
                 </div>
-                <span class="text-[10px] sm:text-xs font-mono text-[#475569] flex-shrink-0 ml-2">Tanggal: {{ date('d F Y') }}</span>
+                <span class="text-xs font-mono text-[#475569] shrink-0">Tanggal: {{ date('d F Y') }}</span>
             </div>
 
             @if($jenis === 'profil')
@@ -150,7 +147,7 @@
                             <tbody class="divide-y divide-slate-200">
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569] w-1/3">Kode / Nama Kelas</th>
-                                    <td class="py-3 px-4 font-black text-[#0F172A]">{{ $kls->ID_Kelas }} — {{ $kls->Nama_Kelas }}</td>
+                                    <td class="py-3 px-4 font-extrabold text-[#0F172A]">{{ $kls->Nama_Kelas }} ({{ $kls->ID_Kelas }})</td>
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Program Studi</th>
@@ -166,7 +163,7 @@
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Tahun Angkatan</th>
-                                    <td class="py-3 px-4 text-[#0F172A] font-mono font-bold">{{ $kls->Angkatan }}</td>
+                                    <td class="py-3 px-4 text-[#0F172A] font-mono font-bold tabular-nums">{{ $kls->Angkatan }}</td>
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Wali Dosen</th>
@@ -174,7 +171,7 @@
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Jumlah Mahasiswa</th>
-                                    <td class="py-3 px-4 font-bold text-[#0F172A]">{{ $kls->mahasiswa_count }} Mahasiswa</td>
+                                    <td class="py-3 px-4 font-bold text-[#0F172A] tabular-nums">{{ $kls->mahasiswa_count }} Mahasiswa</td>
                                 </tr>
                                 <tr>
                                     <th class="py-3 px-4 bg-[#F8FAFC] font-bold text-[#475569]">Deskripsi</th>
@@ -189,7 +186,7 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
-                            <tr class="bg-[#F8FAFC] text-[#475569] font-black uppercase tracking-wider text-[11px] border-b border-slate-200">
+                            <tr class="bg-[#F8FAFC] text-[#475569] font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                                 <th class="py-3 px-4 text-center w-12">No</th>
                                 <th class="py-3 px-4">NIM</th>
                                 <th class="py-3 px-4">Nama Mahasiswa</th>
@@ -207,13 +204,13 @@
                                 $jabLower = strtolower($jabNama);
                             @endphp
                             <tr class="hover:bg-[#F8FAFC]">
-                                <td class="py-3 px-4 text-center text-[#475569] font-mono">{{ $index + 1 }}</td>
-                                <td class="py-3 px-4 font-mono font-bold text-[#0F172A]">{{ $mhs->NIM }}</td>
+                                <td class="py-3 px-4 text-center text-[#475569] font-mono tabular-nums">{{ $index + 1 }}</td>
+                                <td class="py-3 px-4 font-mono font-bold text-[#0F172A] tabular-nums">{{ $mhs->NIM }}</td>
                                 <td class="py-3 px-4 font-bold text-[#0F172A]">{{ $mhs->Nama_Mahasiswa }}</td>
                                 <td class="py-3 px-4 text-[#475569]">{{ $mhs->kelas?->Nama_Kelas ?? $mhs->ID_Kelas }}</td>
                                 <td class="py-3 px-4">
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-black
-                                        {{ str_contains($jabLower, 'ketua') && !str_contains($jabLower, 'wakil') ? 'bg-[#FEF3C7] text-[#B45309] border border-[#FDE68A]' : '' }}
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold
+                                        {{ str_contains($jabLower, 'ketua') && !str_contains($jabLower, 'wakil') ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]' : '' }}
                                         {{ str_contains($jabLower, 'wakil') ? 'bg-[#DBEAFE] text-[#1D4ED8] border border-[#BFDBFE]' : '' }}
                                         {{ str_contains($jabLower, 'sekretaris') || str_contains($jabLower, 'bendahara') ? 'bg-[#DBEAFE] text-[#0369A1] border border-[#BFDBFE]' : '' }}
                                         {{ $jabLower === 'anggota' ? 'bg-[#F8FAFC] text-[#475569] border border-slate-200' : '' }}
