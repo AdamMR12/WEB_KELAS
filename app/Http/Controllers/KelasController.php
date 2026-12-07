@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kelas;
+use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
 
 class KelasController extends Controller
@@ -27,9 +28,26 @@ class KelasController extends Controller
             ? $daftarKelas->firstWhere('ID_Kelas', $selectedId)
             : $daftarKelas->first();
 
+        $activeStats = [
+            'total'     => 0,
+            'pengurus'  => 0,
+            'laki_laki' => 0,
+            'perempuan' => 0,
+        ];
+        if ($activeKelas) {
+            $mhsQuery = Mahasiswa::where('ID_Kelas', $activeKelas->ID_Kelas);
+            $activeStats = [
+                'total'     => (clone $mhsQuery)->count(),
+                'pengurus'  => (clone $mhsQuery)->has('pengurus')->count(),
+                'laki_laki' => (clone $mhsQuery)->where('Gender', 'Laki-laki')->count(),
+                'perempuan' => (clone $mhsQuery)->where('Gender', 'Perempuan')->count(),
+            ];
+        }
+
         return view('kelas.index', [
             'daftarKelas' => $daftarKelas,
             'activeKelas' => $activeKelas,
+            'activeStats' => $activeStats,
             'hasProfile'  => $activeKelas !== null,
             'search'      => $search,
             'isAdmin'     => auth()->user()?->isAdmin() ?? false,

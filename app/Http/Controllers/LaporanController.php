@@ -6,152 +6,161 @@ use App\Models\Jabatan;
 use App\Models\Kelas;
 use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $jenis = $request->query('jenis', 'mahasiswa');
-        if ($jenis === 'kelas') {
-            $jenis = 'profil';
-        }
-        $kelasId   = $request->query('kelas');
-        $jabatanId = $request->query('jabatan', 'semua');
+        $payload = $this->buildReportPayload($request);
 
-        $daftarKelas   = Kelas::withCount('mahasiswa')->orderByDesc('Angkatan')->orderBy('Nama_Kelas')->get();
-        $daftarJabatan = Jabatan::orderBy('ID_Jabatan')->get();
-        $activeKelas   = $kelasId ? $daftarKelas->firstWhere('ID_Kelas', $kelasId) : $daftarKelas->first();
-
-        $dataMahasiswa = $this->queryMahasiswa($kelasId, $jabatanId);
-
-        $dataFound = $jenis === 'profil'
-            ? $daftarKelas->isNotEmpty()
-            : $dataMahasiswa->isNotEmpty();
-
-        return view('laporan.index', [
-            'jenis'         => $jenis,
-            'kelasId'       => $kelasId,
-            'jabatanId'     => $jabatanId,
-            'daftarKelas'   => $daftarKelas,
-            'daftarJabatan' => $daftarJabatan,
-            'activeKelas'   => $activeKelas,
-            'dataMahasiswa' => $dataMahasiswa,
-            'dataFound'     => $dataFound,
-        ]);
+        return view('laporan.index', $payload);
     }
 
     public function mahasiswaPdf(Request $request)
     {
-        $kelasId   = $request->query('kelas');
-        $jabatanId = $request->query('jabatan', 'semua');
-
-        $dataMahasiswa = $this->queryMahasiswa($kelasId, $jabatanId);
-        $kelasDipilih  = $kelasId ? Kelas::find($kelasId) : null;
+        $payload = $this->buildReportPayload($request, 'mahasiswa');
 
         if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('laporan.pdf-mahasiswa', [
-                'dataMahasiswa' => $dataMahasiswa,
-                'kelasDipilih'  => $kelasDipilih,
-                'autoPrint'     => false,
-            ]);
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('laporan.pdf-mahasiswa', array_merge($payload, [
+                'autoPrint' => false,
+            ]))->setPaper('a4', 'landscape');
+
             return $pdf->download('Laporan_Mahasiswa_' . date('Ymd_His') . '.pdf');
         }
 
-        return view('laporan.pdf-mahasiswa', [
-            'dataMahasiswa' => $dataMahasiswa,
-            'kelasDipilih'  => $kelasDipilih,
-            'autoPrint'     => true,
-        ]);
+        return view('laporan.pdf-mahasiswa', array_merge($payload, [
+            'autoPrint' => true,
+        ]));
+    }
+
+    public function kelasPdf(Request $request)
+    {
+        $payload = $this->buildReportPayload($request, 'profil');
+
+        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('laporan.pdf-kelas', array_merge($payload, [
+                'autoPrint' => false,
+            ]))->setPaper('a4', 'portrait');
+
+            return $pdf->download('Laporan_Profil_Kelas_' . date('Ymd_His') . '.pdf');
+        }
+
+        return view('laporan.pdf-kelas', array_merge($payload, [
+            'autoPrint' => true,
+        ]));
+    }
+
+    public function exportWord(Request $request)
+    {
+        $payload = $this->buildReportPayload($request);
+        $prefix  = $payload['jenis'] === 'profil' ? 'Laporan_Profil_Kelas_' : 'Laporan_Data_Mahasiswa_';
+        $filename = $prefix . date('Ymd_His') . '.doc';
+
+        return response()
+            ->view('laporan.word-laporan', $payload)
+            ->header('Content-Type', 'application/msword; charset=utf-8')
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"")
+            ->header('Pragma', 'no-cache')
+            ->header('Cache-Control', 'must-revalidate, post-check=0, pre-check=0')
+            ->header('Expires', '0');
     }
 
     public function mahasiswaExcel(Request $request)
     {
-        $jenis     = $request->query('jenis', 'mahasiswa');
-        $kelasId   = $request->query('kelas');
-        $jabatanId = $request->query('jabatan', 'semua');
+        $payload  = $this->buildReportPayload($request);
+        $prefix   = $payload['jenis'] === 'profil' ? 'Laporan_Profil_Kelas_' : 'Laporan_Data_Mahasiswa_';
+        $filename = $prefix . date('Ymd_His') . '.xls';
 
-        $filename = 'laporan_' . ($jenis === 'profil' ? 'profil' : 'mahasiswa') . '_' . date('Ymd_His') . '.csv';
-
-        $headers = [
-            'Content-Type'        => 'text/csv; charset=utf-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-            'Pragma'              => 'no-cache',
-            'Cache-Control'       => 'must-revalidate, post-check=0, pre-check=0',
-            'Expires'             => '0',
-        ];
-
-        $callback = function () use ($jenis, $kelasId, $jabatanId) {
-            $handle = fopen('php://output', 'w');
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
-
-            if ($jenis === 'profil') {
-                $daftarKelas = Kelas::withCount('mahasiswa')
-                    ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))
-                    ->orderByDesc('Angkatan')
-                    ->get();
-
-                fputcsv($handle, ['NO', 'ID KELAS', 'NAMA KELAS', 'PROGRAM STUDI', 'JURUSAN', 'INSTITUSI', 'ANGKATAN', 'DOSEN WALI', 'JUMLAH MAHASISWA']);
-                $no = 1;
-                foreach ($daftarKelas as $k) {
-                    fputcsv($handle, [
-                        $no++,
-                        $k->ID_Kelas,
-                        $k->Nama_Kelas,
-                        $k->Program_Studi,
-                        $k->Jurusan ?? 'Jurusan Teknologi Informasi dan Komputer',
-                        $k->Institusi ?? 'Politeknik Negeri Subang',
-                        $k->Angkatan,
-                        $k->Dosen_Wali ?? '-',
-                        $k->mahasiswa_count,
-                    ]);
-                }
-            } else {
-                $dataMahasiswa = $this->queryMahasiswa($kelasId, $jabatanId);
-                fputcsv($handle, ['NO', 'NIM', 'NAMA MAHASISWA', 'KELAS', 'JABATAN', 'JENIS KELAMIN', 'EMAIL', 'NO HP']);
-                $no = 1;
-                foreach ($dataMahasiswa as $mhs) {
-                    fputcsv($handle, [
-                        $no++,
-                        $mhs->NIM,
-                        $mhs->Nama_Mahasiswa,
-                        $mhs->kelas->Nama_Kelas ?? $mhs->ID_Kelas,
-                        $mhs->pengurus?->jabatan?->Nama_Jabatan ?? 'Anggota',
-                        $mhs->Gender ?? 'Laki-laki',
-                        $mhs->pengurus?->Email ?? $mhs->Email ?? '-',
-                        $mhs->pengurus?->No_WhatsApp ?? $mhs->No_HP ?? '-',
-                    ]);
-                }
-            }
-
-            fclose($handle);
-        };
-
-        return response()->stream($callback, 200, $headers);
+        return response()
+            ->view('laporan.excel-laporan', $payload)
+            ->header('Content-Type', 'application/vnd.ms-excel; charset=utf-8')
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"")
+            ->header('Pragma', 'no-cache')
+            ->header('Cache-Control', 'must-revalidate, post-check=0, pre-check=0')
+            ->header('Expires', '0');
     }
 
-    public function kelasPdf()
+    private function buildReportPayload(Request $request, ?string $forcedJenis = null): array
     {
+        $jenis = $forcedJenis ?? $request->query('jenis', 'mahasiswa');
+        if ($jenis === 'kelas') {
+            $jenis = 'profil';
+        }
+        $kelasId   = $request->query('kelas') ?: null;
+        $jabatanId = $request->query('jabatan', 'semua');
+
         $daftarKelas = Kelas::withCount('mahasiswa')
-            ->with(['mahasiswa.pengurus.jabatan'])
+            ->with(['mahasiswa' => fn ($q) => $q->with('pengurus.jabatan')->orderBy('Nama_Mahasiswa')])
             ->orderByDesc('Angkatan')
             ->orderBy('Nama_Kelas')
             ->get();
 
-        if (class_exists(\Barryvdh\DomPDF\Facade\Pdf::class)) {
-            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('laporan.pdf-kelas', [
-                'daftarKelas' => $daftarKelas,
-                'autoPrint'   => false,
-            ]);
-            return $pdf->download('Laporan_Profil_Kelas_' . date('Ymd_His') . '.pdf');
-        }
+        $daftarJabatan = Jabatan::orderBy('ID_Jabatan')->get();
+        $activeKelas   = $kelasId ? $daftarKelas->firstWhere('ID_Kelas', $kelasId) : $daftarKelas->first();
+        $filteredKelas = $kelasId ? $daftarKelas->where('ID_Kelas', $kelasId)->values() : $daftarKelas;
+        $dataMahasiswa = $this->queryMahasiswa($kelasId, $jabatanId);
 
-        return view('laporan.pdf-kelas', [
-            'daftarKelas' => $daftarKelas,
-            'autoPrint'   => true,
-        ]);
+        $ketuaKelas = $this->resolveKetuaKelas($activeKelas?->ID_Kelas);
+
+        $jabatanLabel = match ($jabatanId) {
+            'semua'    => 'Semua Mahasiswa',
+            'pengurus' => 'Hanya Pengurus Inti',
+            'anggota'  => 'Anggota Biasa Saja',
+            default    => $daftarJabatan->firstWhere('ID_Jabatan', $jabatanId)?->Nama_Jabatan ?? 'Semua Mahasiswa',
+        };
+
+        $kelasLabel = $kelasId
+            ? ($activeKelas ? "{$activeKelas->Nama_Kelas} ({$activeKelas->Angkatan})" : $kelasId)
+            : 'Semua Kelas Terdaftar';
+
+        $ringkasan = [
+            'total'     => $dataMahasiswa->count(),
+            'pengurus'  => $dataMahasiswa->filter(fn ($m) => $m->pengurus !== null)->count(),
+            'anggota'   => $dataMahasiswa->filter(fn ($m) => $m->pengurus === null)->count(),
+            'laki_laki' => $dataMahasiswa->filter(fn ($m) => ($m->Gender ?? 'Laki-laki') === 'Laki-laki')->count(),
+            'perempuan' => $dataMahasiswa->filter(fn ($m) => $m->Gender === 'Perempuan')->count(),
+            'foto'      => $dataMahasiswa->filter(fn ($m) => ! empty($m->Foto))->count(),
+            'cv'        => $dataMahasiswa->filter(fn ($m) => ! empty($m->CV))->count(),
+        ];
+
+        $dataFound = $jenis === 'profil'
+            ? $filteredKelas->isNotEmpty()
+            : $dataMahasiswa->isNotEmpty();
+
+        return [
+            'jenis'         => $jenis,
+            'kelasId'       => $kelasId,
+            'jabatanId'     => $jabatanId,
+            'daftarKelas'   => $daftarKelas,
+            'filteredKelas' => $filteredKelas,
+            'daftarJabatan' => $daftarJabatan,
+            'activeKelas'   => $activeKelas,
+            'kelasDipilih'  => $kelasId ? $activeKelas : null,
+            'dataMahasiswa' => $dataMahasiswa,
+            'ketuaKelas'    => $ketuaKelas,
+            'ringkasan'     => $ringkasan,
+            'kelasLabel'    => $kelasLabel,
+            'jabatanLabel'  => $jabatanLabel,
+            'printedAt'     => now()->locale('id')->translatedFormat('d F Y, H:i') . ' WIB',
+            'printedDate'   => now()->locale('id')->translatedFormat('d F Y'),
+            'printedBy'     => auth()->user()?->name ?? 'Administrator Sistem',
+            'dataFound'     => $dataFound,
+        ];
     }
 
-    private function queryMahasiswa(?string $kelasId, ?string $jabatanId)
+    private function resolveKetuaKelas(?string $kelasId): ?Mahasiswa
+    {
+        return Mahasiswa::with('pengurus.jabatan')
+            ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))
+            ->whereHas('pengurus.jabatan', function ($q) {
+                $q->where('Nama_Jabatan', 'like', '%Ketua%')
+                  ->where('Nama_Jabatan', 'not like', '%Wakil%');
+            })
+            ->first();
+    }
+
+    private function queryMahasiswa(?string $kelasId, ?string $jabatanId): Collection
     {
         return Mahasiswa::with(['kelas', 'pengurus.jabatan'])
             ->when($kelasId, fn ($q) => $q->where('ID_Kelas', $kelasId))

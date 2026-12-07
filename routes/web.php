@@ -165,6 +165,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/laporan-kelas', [LaporanController::class, 'index'])->name('laporan-kelas.index');
     Route::get('/laporan-kelas/mahasiswa/pdf', [LaporanController::class, 'mahasiswaPdf'])->name('laporan-kelas.mahasiswa.pdf');
     Route::get('/laporan-kelas/mahasiswa/excel', [LaporanController::class, 'mahasiswaExcel'])->name('laporan-kelas.mahasiswa.excel');
+    Route::get('/laporan-kelas/word', [LaporanController::class, 'exportWord'])->name('laporan-kelas.word');
     Route::get('/laporan-kelas/kelas/pdf', [LaporanController::class, 'kelasPdf'])->name('laporan-kelas.kelas.pdf');
 
     // Admin Memori Wall
